@@ -7,38 +7,44 @@ export default function Projects() {
       <TerminalSection title="Projects.log" command="ls -la ./projects/">
         <ProjectCard
           title="M-STEGO"
-          description="Research-based project to find differences between already used steganographic algorithms for video files and a tool developed for embedding encrypted messages in video files."
-          tech={['Steganography', 'Encryption', 'Video Processing', 'Research']}
+          period="Apr 2023 - Aug 2023"
+          description="Implemented and compared video steganography algorithms with custom encryption, focusing on secure data hiding. Used Python, cryptography, file handling, and security testing techniques to evaluate robustness against detection."
+          tech={['Python', 'Cryptography', 'Video Steganography', 'Security Testing']}
           status="completed"
         />
         <ProjectCard
-          title="BLUETOOTH SECURE CHAT SYSTEM"
-          description="Secure chat application using Bluetooth as the medium of communication with end-to-end encryption using the Diffie-Hellman key exchange for authentication and the Double Ratchet algorithm for data encryption."
+          title="BLUEVAULT - BLUETOOTH SECURE CHAT"
+          period="Jan 2023 - Mar 2023"
+          description="Built an end-to-end encrypted Bluetooth chat application using Diffie-Hellman key exchange for authentication and the Double Ratchet algorithm for message confidentiality and forward secrecy, focusing on secure communication protocol design."
           tech={['Bluetooth', 'E2E Encryption', 'Diffie-Hellman', 'Double Ratchet']}
           status="completed"
         />
         <ProjectCard
           title="PHILOMATH"
-          description="Web-based UI using Streamlit to show comparative time series prediction analysis between various dense feedforward and recurrent neural networks using TensorFlow."
+          period="Jan 2022 - Apr 2022"
+          description="Developed a Streamlit-based web UI to compare time-series prediction models using TensorFlow dense and recurrent neural networks, focusing on data preprocessing, visualization, and model performance analysis."
           tech={['Python', 'TensorFlow', 'Streamlit', 'Neural Networks', 'Time Series']}
           status="completed"
         />
         <ProjectCard
           title="KALAM - WEB DEV LEARNING PLATFORM"
-          description="Full-stack interactive and hands-on web development learning platform designed to teach programming through practical exercises."
+          period="Aug 2021 - Dec 2021"
+          description="Built a full-stack interactive web development learning platform using ReactJS (frontend) and Python/Flask APIs, implementing authentication, authorization, and secure data handling best practices."
           tech={['ReactJS', 'Flask', 'Full-Stack', 'Education']}
           status="completed"
         />
         <ProjectCard
           title="STEGANOGRAPHY WITH CUSTOM ENCRYPTION"
-          description="Terminal UI application for securing information through hybrid implementation of steganography and encryption using custom designed encryption algorithms."
+          period="Jan 2021 - May 2021"
+          description="Terminal UI application using Python for securing information through the hybrid implementation of steganography and encryption using a custom-designed encryption algorithm."
           tech={['Python', 'Steganography', 'Custom Encryption', 'CLI']}
           status="completed"
         />
         <ProjectCard
           title="LOG ANALYSIS TOOL"
-          description="Terminal user interface application for parsing, managing, analysing, and converting unstructured log files into structured file formats (CSVs). Published in Springer's Lecture Notes series."
-          tech={['Python', 'RegEx', 'Pattern Matching', 'Data Processing']}
+          period="Aug 2020 - Dec 2020"
+          description="Developed a terminal UI tool for log parsing, management, and analysis using regular expressions and pattern matching, converting unstructured logs into structured formats (CSV) for security analytics and SIEM-like workflows. Published in Springer's Lecture Notes series."
+          tech={['Python', 'RegEx', 'Pattern Matching', 'Security Analytics']}
           status="completed"
         />
       </TerminalSection>

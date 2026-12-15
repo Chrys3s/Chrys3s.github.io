@@ -3,9 +3,10 @@ interface ProjectCardProps {
   description: string;
   tech: string[];
   status: 'completed' | 'in-progress' | 'classified';
+  period?: string;
 }
 
-export function ProjectCard({ title, description, tech, status }: ProjectCardProps) {
+export function ProjectCard({ title, description, tech, status, period }: ProjectCardProps) {
   const statusColors = {
     completed: 'text-[#00ff00]',
     'in-progress': 'text-yellow-400',
@@ -26,6 +27,9 @@ export function ProjectCard({ title, description, tech, status }: ProjectCardPro
           {statusLabels[status]}
         </span>
       </div>
+      {period && (
+        <div className="text-xs text-[#00ff00]/50 mb-2">{period}</div>
+      )}
       <p className="text-sm text-[#00ff00]/80 mb-3">{description}</p>
       <div className="flex flex-wrap gap-2">
         {tech.map((t, i) => (

@@ -10,7 +10,7 @@ export default function Home() {
         </div>
 
         <div className="text-xl md:text-2xl text-[#00ff00]/80">
-          {'>'} CYBER SECURITY ENGINEER
+          {'>'} SOC ANALYST | CYBER SECURITY
         </div>
 
         <div className="mt-8 text-sm text-[#00ff00]/60">

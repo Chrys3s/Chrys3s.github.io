@@ -8,27 +8,51 @@ export default function Skills() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <div className="text-sm mb-3 text-[#00ff00]/70">// SECURITY DOMAINS</div>
-            <SkillBar skill="Red Teaming" level={85} />
-            <SkillBar skill="Blue Teaming" level={88} />
+            <SkillBar skill="Blue Teaming (SOC)" level={88} />
+            <SkillBar skill="Red Teaming (VAPT)" level={85} />
             <SkillBar skill="Cloud Security" level={82} />
             <SkillBar skill="Digital Forensics" level={80} />
           </div>
           <div>
-            <div className="text-sm mb-3 text-[#00ff00]/70">// PROGRAMMING & CLOUD</div>
+            <div className="text-sm mb-3 text-[#00ff00]/70">// PROGRAMMING & PLATFORMS</div>
             <SkillBar skill="Python" level={90} />
             <SkillBar skill="JavaScript" level={75} />
-            <SkillBar skill="GCP" level={78} />
-            <SkillBar skill="AWS" level={80} />
+            <SkillBar skill="Linux" level={82} />
+            <SkillBar skill="Windows" level={80} />
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <div className="text-sm mb-3 text-[#00ff00]/70">// SECURITY SKILLS</div>
+          <div className="flex flex-wrap gap-2">
+            {['Security Monitoring', 'Alert Triage', 'Incident Investigation',
+              'Patch Management', 'SIEM', 'XDR', 'Log Analysis', 'Application Security',
+              'Web Application Security', 'Network Security', 'Penetration Testing',
+              'Vulnerability Assessment', 'OWASP Top 10', 'Secure Coding'].map((skill) => (
+              <span key={skill} className="border border-[#00ff00]/50 px-3 py-1 text-sm">
+                {skill}
+              </span>
+            ))}
           </div>
         </div>
 
         <div className="mt-6">
           <div className="text-sm mb-3 text-[#00ff00]/70">// SECURITY TOOLS</div>
           <div className="flex flex-wrap gap-2">
-            {['Wireshark', 'Metasploit', 'Burpsuite', 'Autopsy', 'Python',
-              'JavaScript', 'GCP', 'AWS', 'ReactJS', 'Flask', 'TensorFlow',
-              'Streamlit', 'Netcat', 'Nikto', 'John the Ripper', 'Hydra',
-              'Nmap', 'Sqlmap', 'Kali Linux', 'Zap', 'Nessus'].map((tool) => (
+            {['Elastic Security', 'Wazuh', 'Google Workspace (GWS)', 'Kali Linux',
+              'Burp Suite', 'Nmap', 'Metasploit', 'OWASP ZAP', 'Wireshark',
+              'Sqlmap', 'Netcat', 'Nessus'].map((tool) => (
+              <span key={tool} className="border border-[#00ff00]/50 px-3 py-1 text-sm">
+                {tool}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <div className="text-sm mb-3 text-[#00ff00]/70">// DEVELOPMENT & OTHER TOOLS</div>
+          <div className="flex flex-wrap gap-2">
+            {['Python', 'JavaScript', 'ReactJS', 'Flask', 'TensorFlow', 'Streamlit'].map((tool) => (
               <span key={tool} className="border border-[#00ff00]/50 px-3 py-1 text-sm">
                 {tool}
               </span>
@@ -39,11 +63,10 @@ export default function Skills() {
         <div className="mt-6">
           <div className="text-sm mb-3 text-[#00ff00]/70">// AREAS OF INTEREST</div>
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="border-l-2 border-[#00ff00]/50 pl-3">VAPT</div>
-            <div className="border-l-2 border-[#00ff00]/50 pl-3">Web App Security Analyst</div>
-            <div className="border-l-2 border-[#00ff00]/50 pl-3">Cloud Security Analyst</div>
-            <div className="border-l-2 border-[#00ff00]/50 pl-3">SOC Analyst</div>
-            <div className="border-l-2 border-[#00ff00]/50 pl-3">Network Security Analyst</div>
+            <div className="border-l-2 border-[#00ff00]/50 pl-3">Blue Teaming (SOC Analyst)</div>
+            <div className="border-l-2 border-[#00ff00]/50 pl-3">Red Teaming (VAPT | Web & Network Security)</div>
+            <div className="border-l-2 border-[#00ff00]/50 pl-3">Cloud Security</div>
+            <div className="border-l-2 border-[#00ff00]/50 pl-3">Digital Forensics</div>
           </div>
         </div>
       </TerminalSection>

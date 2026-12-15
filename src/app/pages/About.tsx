@@ -5,10 +5,16 @@ export default function About() {
     <div className="space-y-6">
       <TerminalSection title="About.exe" command="cat about.txt">
         <div className="text-xl mb-4">
-          {'>'} ASMIT SHARMA - CYBER SECURITY ENGINEER
+          {'>'} ASMIT SHARMA - SOC ANALYST
         </div>
         <p className="mb-4 leading-relaxed">
-          Cyber Security | Cloud Security | Network Security | VAPT | Penetration Tester | Web Application Analyst
+          SOC | VAPT | Web & Network Security | Cloud Security
+        </p>
+        <p className="mb-4 leading-relaxed text-sm text-[#00ff00]/80">
+          SOC Analyst Intern and M.Sc. Cyber Security graduate specializing in security operations,
+          security monitoring, alert triage, and threat detection. Experienced with Elastic Security (SIEM),
+          Wazuh (XDR), log analysis, GWS monitoring, incident investigation, ticketing, and patch management.
+          Skilled in VAPT, web and network security (Burp Suite, Nmap, Wireshark, Nessus), and Python.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div>
@@ -21,9 +27,11 @@ export default function About() {
             </a>
           </div>
           <div>
-            <span className="text-[#00ff00]/60">Specialization:</span> Cyber Security & Forensics
+            <span className="text-[#00ff00]/60">Specialization:</span> Security Operations & VAPT
           </div>
-
+          <div>
+            <span className="text-[#00ff00]/60">Open to:</span> Bangalore, Pune, NCR, Mumbai
+          </div>
         </div>
 
         <div className="mt-6">
@@ -46,12 +54,24 @@ export default function About() {
           <div className="text-sm mb-3 text-[#00ff00]/70">// WORK EXPERIENCE</div>
           <div className="space-y-3">
             <div className="border-l-2 border-[#00ff00]/50 pl-4">
-              <div className="text-lg">Intern - Pheme Software Pvt. Ltd.</div>
-              <div className="text-sm text-[#00ff00]/60">Jun 2021 - Aug 2021</div>
+              <div className="text-lg">SOC Analyst Intern - CyberXchange</div>
+              <div className="text-sm text-[#00ff00]/60">Work from Home | Jul 2026 - Present</div>
               <ul className="list-disc list-inside mt-2 space-y-1 text-sm text-[#00ff00]/80">
-                <li>Handled security aspects of web applications including user authentication and IAM</li>
-                <li>Created APIs using Flask framework</li>
-                <li>Developed web interfaces using ReactJS</li>
+                <li>Monitor and report security events</li>
+                <li>Triage alerts across Google Workspace (GWS) and Wazuh indices</li>
+                <li>Work with Elastic Security (SIEM) and Wazuh (XDR)</li>
+                <li>Perform troubleshooting activities</li>
+                <li>Verify alerts with users and create tickets for triaged alerts</li>
+                <li>Support patch management</li>
+              </ul>
+            </div>
+            <div className="border-l-2 border-[#00ff00]/50 pl-4">
+              <div className="text-lg">Intern - Pheme Software Pvt. Ltd.</div>
+              <div className="text-sm text-[#00ff00]/60">Work from Home | Jun 2021 - Aug 2021</div>
+              <ul className="list-disc list-inside mt-2 space-y-1 text-sm text-[#00ff00]/80">
+                <li>Implemented user authentication and IAM</li>
+                <li>Created REST APIs using the Flask framework</li>
+                <li>Contributed to ReactJS-based frontend with focus on secure web application development and access control</li>
               </ul>
             </div>
           </div>
@@ -65,6 +85,13 @@ export default function About() {
             <div>
               <div>IBM Cybersecurity Analyst Professional Certificate</div>
               <div className="text-xs text-[#00ff00]/60">IBM</div>
+            </div>
+          </div>
+          <div className="flex items-start gap-2">
+            <span className="text-[#00ff00]">✓</span>
+            <div>
+              <div>SOC Analyst Learning Path</div>
+              <div className="text-xs text-[#00ff00]/60">LetsDefend</div>
             </div>
           </div>
           <div className="flex items-start gap-2">

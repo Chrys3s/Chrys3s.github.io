@@ -28,9 +28,10 @@ export default function Contact() {
             # ABOUT ME
           </div>
           <div className="text-sm">
-            Security enthusiast, philomath, and continuous learner passionate about
-            enhancing security in the technical world. Available for opportunities in
-            cybersecurity, cloud security, and digital forensics.
+            SOC Analyst Intern and M.Sc. Cyber Security graduate focused on security
+            operations, alert triage, and threat detection, with hands-on VAPT, cloud
+            security, and digital forensics experience. Available for SOC Analyst roles
+            in Bangalore, Pune, NCR, or Mumbai.
           </div>
         </div>
 
