@@ -18,7 +18,7 @@ export default function About() {
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
           <div>
-            <span className="text-[#00ff00]/60">Location:</span> Ajmer, India
+            <span className="text-[#00ff00]/60">Location:</span> Ajmer, Rajasthan, India
           </div>
           <div>
             <span className="text-[#00ff00]/60">Email:</span>{' '}

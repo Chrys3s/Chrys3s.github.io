@@ -19,8 +19,12 @@ export function TerminalHeader() {
           {currentTime.toLocaleTimeString()} | {currentTime.toLocaleDateString()}
         </div>
       </div>
-      <div className="text-xs mt-1 text-[#00ff00]/70">
-        User: root@Harut0 | Status: ONLINE
+      <div className="text-xs mt-1 text-[#00ff00]/70 flex flex-wrap items-center gap-x-2">
+        <span>User: root@Harut0</span>
+        <span className="text-[#00ff00]/40">|</span>
+        <span>Status: ONLINE</span>
+        <span className="text-[#00ff00]/40">|</span>
+        <span>Location: Ajmer, Rajasthan, India</span>
       </div>
     </div>
   );

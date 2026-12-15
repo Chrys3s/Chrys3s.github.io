@@ -12,7 +12,7 @@ export default function Contact() {
           </div>
           <div className="flex items-center gap-3">
             <span className="text-[#00ff00]/60 w-32">Location:</span>
-            <span>Ajmer, India</span>
+            <span>Ajmer, Rajasthan, India</span>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-[#00ff00]/60 w-32">Email:</span>
