@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home | Asmit Sharma — SOC Analyst</title>
+  <script>
+    // Restore the path saved by public/404.html before the router initialises.
+    (function (location) {
+      if (location.search[1] === '/') {
+        var decoded = location.search
+          .slice(1)
+          .split('&')
+          .map(function (segment) {
+            return segment.replace(/~and~/g, '&');
+          })
+          .join('?');
+        window.history.replaceState(null, null, location.pathname.slice(0, -1) + decoded + location.hash);
+      }
+    })(window.location);
+  </script>
+  <style>
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+    }
+
+    #root {
+      height: 100%;
+    }
+  </style>
+
+  <script type="module" crossorigin src="/assets/index-DqUdzyvc.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-1HJ2O3vo.css">
+</head>
+
+<body>
+  <div id="root"></div>
+</body>
+
+</html>

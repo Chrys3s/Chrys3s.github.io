@@ -3,6 +3,9 @@ import resumePdf from '../../imports/Asmit_Resume.pdf';
 
 export function Navigation() {
   const location = useLocation();
+  // Deep links served from dist/<route>/index.html arrive with a trailing slash,
+  // so normalise before comparing against the nav entries.
+  const pathname = location.pathname.replace(/\/+$/, '') || '/';
 
   const navItems = [
     { path: '/home', label: 'HOME', icon: '~' },
@@ -20,10 +23,10 @@ export function Navigation() {
           <Link
             key={item.path}
             to={item.path}
-            aria-current={location.pathname === item.path ? 'page' : undefined}
+            aria-current={pathname === item.path ? 'page' : undefined}
             className={`
               font-terminal text-base md:text-lg px-3 md:px-4 py-2 border transition-colors text-center
-              ${location.pathname === item.path
+              ${pathname === item.path
                 ? 'border-[#00ff00] bg-[#00ff00]/20 text-[#00ff00]'
                 : 'border-[#00ff00]/50 hover:bg-[#00ff00]/10 text-[#00ff00]/90'
               }
@@ -42,7 +45,7 @@ export function Navigation() {
         </a>
       </div>
       <div className="mt-3 text-xs text-[#00ff00]/90">
-        Current directory: {location.pathname}
+        Current directory: {pathname}
       </div>
     </nav>
   );
