@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface TypewriterTextProps {
   text: string;
@@ -7,10 +8,18 @@ interface TypewriterTextProps {
 }
 
 export function TypewriterText({ text, delay = 50, onComplete }: TypewriterTextProps) {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [displayText, setDisplayText] = useState('');
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      setDisplayText(text);
+      setCurrentIndex(text.length);
+      onComplete?.();
+      return;
+    }
+
     if (currentIndex < text.length) {
       const timeout = setTimeout(() => {
         setDisplayText(prev => prev + text[currentIndex]);
@@ -21,12 +30,12 @@ export function TypewriterText({ text, delay = 50, onComplete }: TypewriterTextP
     } else if (onComplete) {
       onComplete();
     }
-  }, [currentIndex, delay, text, onComplete]);
+  }, [currentIndex, delay, text, onComplete, prefersReducedMotion]);
 
   return (
     <span>
       {displayText}
-      {currentIndex < text.length && <span className="animate-pulse">_</span>}
+      {!prefersReducedMotion && currentIndex < text.length && <span className="animate-pulse">_</span>}
     </span>
   );
 }

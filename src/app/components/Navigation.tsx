@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router';
+import resumePdf from '../../imports/Asmit_Resume.pdf';
 
 export function Navigation() {
   const location = useLocation();
@@ -12,26 +13,35 @@ export function Navigation() {
   ];
 
   return (
-    <nav className="mb-8 border border-[#00ff00]/30 p-4 bg-black/50">
-      <div className="text-xs text-[#00ff00]/60 mb-3">$ ls /navigation/</div>
-      <div className="flex flex-wrap gap-2">
+    <nav aria-label="Main navigation" className="mb-8 border border-[#00ff00]/30 p-4 bg-black/50">
+      <div className="text-xs text-[#00ff00]/90 mb-3">$ ls /navigation/</div>
+      <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
         {navItems.map((item) => (
           <Link
             key={item.path}
             to={item.path}
+            aria-current={location.pathname === item.path ? 'page' : undefined}
             className={`
-              px-4 py-2 border transition-colors
+              font-terminal text-base md:text-lg px-3 md:px-4 py-2 border transition-colors text-center
               ${location.pathname === item.path
                 ? 'border-[#00ff00] bg-[#00ff00]/20 text-[#00ff00]'
-                : 'border-[#00ff00]/50 hover:bg-[#00ff00]/10 text-[#00ff00]/80'
+                : 'border-[#00ff00]/50 hover:bg-[#00ff00]/10 text-[#00ff00]/90'
               }
             `}
           >
             [{item.icon}] {item.label}
           </Link>
         ))}
+        <a
+          href={resumePdf}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-terminal text-base md:text-lg px-3 md:px-4 py-2 border border-[#00ff00]/50 text-center text-[#00ff00]/90 transition-colors hover:bg-[#00ff00]/10"
+        >
+          [v] RESUME.PDF
+        </a>
       </div>
-      <div className="mt-3 text-xs text-[#00ff00]/60">
+      <div className="mt-3 text-xs text-[#00ff00]/90">
         Current directory: {location.pathname}
       </div>
     </nav>

@@ -1,10 +1,13 @@
 import { TerminalSection } from '../components/TerminalSection';
 import { ProjectCard } from '../components/ProjectCard';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function Projects() {
+  usePageTitle('Projects');
+
   return (
     <div className="space-y-6">
-      <TerminalSection title="Projects.log" command="ls -la ./projects/">
+      <TerminalSection title="Projects.log" command="ls -la ./projects/" headingLevel="h1">
         <ProjectCard
           title="M-STEGO"
           period="Apr 2023 - Aug 2023"
