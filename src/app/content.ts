@@ -12,7 +12,7 @@ export const profile = {
 
 export const experience = [
   {
-    title: 'SOC Analyst Intern',
+    title: 'SOC Analyst',
     org: 'CyberXchange',
     place: 'Work from home',
     period: 'Jul 2026 to present',
