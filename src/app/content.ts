@@ -15,7 +15,7 @@ export const experience = [
     title: 'SOC Analyst',
     org: 'CyberXchange',
     place: 'Work from home',
-    period: 'Jul 2026 to present',
+    period: 'Jun 2026 to present',
     points: [
       'Monitor and report security events.',
       'Triage alerts across Google Workspace and Wazuh indices.',
