@@ -1,0 +1,139 @@
+.projects {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  min-width: 0;
+}
+
+.intro {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 960px) {
+  .intro {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: end;
+  }
+}
+
+.lead {
+  max-width: 48ch;
+  font-size: var(--text-lead);
+  line-height: 1.4;
+}
+
+.demo {
+  display: grid;
+  gap: clamp(1.25rem, 2.5vw, 1.75rem);
+  min-width: 0;
+}
+
+.demo + .demo {
+  padding-top: clamp(2rem, 5vw, 4rem);
+  border-top: 1px solid var(--line);
+}
+
+.demoHeader {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.demoTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1.25rem;
+}
+
+.demoName {
+  margin: 0;
+  color: var(--ink);
+  font: 700 clamp(1.75rem, 1.4rem + 1.4vw, 2.625rem) / 1.05 var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.015em;
+}
+
+.demoPeriod {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+
+.demoSummary {
+  max-width: 62ch;
+  color: var(--ink);
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.demoTech {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.demoHonesty {
+  max-width: 68ch;
+  padding-left: 0.9rem;
+  border-left: 2px solid var(--line);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.55;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.item {
+  display: grid;
+  gap: 0.6rem 2rem;
+  min-width: 0;
+  padding: clamp(1.1rem, 2vw, 1.5rem) 0;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 820px) {
+  .item {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+}
+
+.itemHead {
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+}
+
+.itemName {
+  margin: 0;
+  color: var(--ink);
+  font: 600 1.25rem / 1.25 var(--font-body);
+  letter-spacing: -0.01em;
+}
+
+.itemPeriod {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.itemBody {
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.itemSummary {
+  max-width: 62ch;
+  color: var(--ink);
+}
+
+.itemTech {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}

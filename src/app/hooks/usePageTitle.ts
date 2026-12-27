@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const SITE_NAME = 'Asmit Sharma — SOC Analyst';
+const SITE_NAME = 'Asmit Sharma, SOC Analyst';
 
 export function usePageTitle(title?: string) {
   useEffect(() => {

@@ -1,0 +1,671 @@
+.section {
+  --t-pad: clamp(1.25rem, 3vw, 2rem);
+}
+
+.header {
+  max-width: 72rem;
+}
+
+.intro {
+  margin-top: 1.5rem;
+  max-width: 56ch;
+  font-size: var(--text-lead);
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.note {
+  margin-top: 0.9rem;
+  max-width: 62ch;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.surface {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+  display: grid;
+  grid-template-columns: minmax(15rem, 18.5rem) minmax(0, 1fr);
+  border: 1px solid var(--line);
+  background: var(--raised);
+}
+
+/* Queue */
+
+.queue {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+}
+
+.queueHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  max-width: none;
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.queueCount {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.queueList {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queueItem + .queueItem {
+  border-top: 1px solid var(--line);
+}
+
+.queueButton {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.85rem 1.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.queueButton:hover,
+.queueButton[aria-current='true'] {
+  background: var(--ground);
+}
+
+.queueButton[aria-current='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--ink);
+}
+
+.queueButton:focus-visible {
+  outline-offset: -3px;
+}
+
+.queueTitleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.queueIndex {
+  flex: none;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.queueTitle {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.queueMeta,
+.queueSeverity,
+.queueStatus {
+  max-width: none;
+  font-size: var(--text-small);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.queueStatus {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+  color: var(--ink);
+}
+
+.queueStatus svg {
+  flex: none;
+  margin-top: 0.22rem;
+}
+
+/* Alert panel */
+
+.detail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.detailHeader {
+  padding: var(--t-pad);
+}
+
+.detailTitle {
+  margin: 0;
+  max-width: none;
+  font: 600 var(--text-h3) / 1.2 var(--font-body);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.detailMeta {
+  margin-top: 0.6rem;
+  max-width: none;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.focusTarget:focus {
+  outline: none;
+}
+
+/* Headings receive programmatic focus after an action. They get a neutral underline so focus stays visible without using --signal. */
+.focusTarget:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+
+/* Log */
+
+.logBlock {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+  background: var(--ground);
+}
+
+.log {
+  /* Wrapped log lines hang under the text after the timestamp column (21 characters of Martian Mono at 13px). */
+  --log-hang: 10.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 var(--text-data) / 1.65 var(--font-data);
+  color: var(--ink);
+}
+
+.logLine {
+  margin: 0;
+  padding: 0.2rem var(--t-pad) 0.2rem calc(var(--t-pad) - 3px + var(--log-hang));
+  border-left: 3px solid transparent;
+  text-indent: calc(var(--log-hang) * -1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.logLine[data-evidence='true'] {
+  border-left-color: var(--signal);
+  background: var(--raised);
+}
+
+.logText {
+  display: block;
+}
+
+.evidenceTag {
+  display: block;
+  width: calc(100% + var(--log-hang));
+  margin-left: calc(var(--log-hang) * -1);
+  margin-bottom: 0.1rem;
+  text-indent: 0;
+  font: 600 var(--text-small) / 1.4 var(--font-body);
+  letter-spacing: 0;
+  color: var(--signal-text);
+}
+
+/* Checks */
+
+.checks {
+  padding: var(--t-pad);
+  border-top: 1px solid var(--line);
+}
+
+.blockTitle {
+  margin: 0;
+  max-width: none;
+  font: 600 1.0625rem / 1.35 var(--font-body);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+.blockHint {
+  margin-top: 0.3rem;
+  max-width: 68ch;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.checkList {
+  margin: 1rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.checkItem + .checkItem {
+  border-top: 1px solid var(--line);
+}
+
+.checkButton {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+}
+
+.checkButton:hover .checkLabel {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.checkButton:focus-visible {
+  outline-offset: -3px;
+}
+
+.checkIcon {
+  flex: none;
+  color: var(--ink-soft);
+  transition: transform 140ms ease;
+}
+
+.checkButton[aria-expanded='true'] .checkIcon {
+  transform: rotate(90deg);
+}
+
+.checkLabel {
+  flex: 1 1 auto;
+}
+
+.checkAction {
+  flex: none;
+  font-size: var(--text-small);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.checkFact {
+  margin: 0;
+  padding: 0 0 0.95rem 1.55rem;
+  max-width: 68ch;
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+/* Verdict and feedback */
+
+.decision {
+  padding: var(--t-pad);
+  border-top: 1px solid var(--line);
+}
+
+.verdicts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+}
+
+.verdictButton {
+  justify-content: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.9rem;
+  text-align: left;
+}
+
+.key {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.65rem;
+  height: 1.65rem;
+  padding: 0 0.25rem;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  font: 600 var(--text-data) / 1 var(--font-data);
+}
+
+.resultTitle {
+  max-width: 40ch;
+  font-size: var(--text-lead);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.mismatch {
+  margin-top: 0.75rem;
+  max-width: 68ch;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.altNote {
+  margin-top: 0.5rem;
+  max-width: 68ch;
+  font-size: var(--text-small);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.85rem;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--line);
+  max-width: none;
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.outcome svg {
+  flex: none;
+}
+
+.outcome[data-nature='benign'] {
+  border-color: var(--clear);
+  color: var(--clear);
+}
+
+.outcome[data-nature='malicious'] {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+}
+
+.findings {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.finding {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 10rem) minmax(0, 1fr);
+  gap: 0.25rem 1.25rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.finding dt {
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.finding dd {
+  margin: 0;
+  min-width: 0;
+  max-width: 70ch;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.techId {
+  display: block;
+  margin-bottom: 0.25rem;
+  font: 500 var(--text-data) / 1.5 var(--font-data);
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.25rem;
+}
+
+.primaryButton {
+  gap: 0.5rem;
+}
+
+/* Handover */
+
+.handover {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.handoverHead {
+  padding: var(--t-pad);
+}
+
+.handoverTitle {
+  margin: 0;
+  max-width: none;
+  font: 600 var(--text-h3) / 1.2 var(--font-body);
+  letter-spacing: -0.01em;
+}
+
+.handoverLead {
+  margin-top: 0.65rem;
+  max-width: 68ch;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.handoverBlock {
+  padding: var(--t-pad);
+  border-top: 1px solid var(--line);
+}
+
+.tableWrap {
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+.table th,
+.table td {
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.table thead th {
+  padding-top: 0;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.table th:nth-child(1) {
+  width: 42%;
+}
+
+.table th:nth-child(2),
+.table th:nth-child(3) {
+  width: 29%;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+
+.ticket {
+  margin-top: 1rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  border: 1px solid var(--line);
+  background: var(--ground);
+}
+
+.ticketFields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ticketRow {
+  display: grid;
+  grid-template-columns: minmax(7rem, 9.5rem) minmax(0, 1fr);
+  gap: 0.2rem 1.25rem;
+}
+
+.ticketRow dt {
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.ticketRow dd {
+  margin: 0;
+  min-width: 0;
+  max-width: 72ch;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.copyStatus {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  max-width: none;
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.copyStatus svg {
+  flex: none;
+  margin-top: 0.22rem;
+}
+
+/* Narrow layout: the queue becomes a horizontal stepper above the alert. */
+
+@media (max-width: 960px) {
+  .surface {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .log {
+    --log-hang: 0rem;
+  }
+
+  .queue {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .queueHead {
+    padding: 0.75rem 1rem;
+  }
+
+  .queueList {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .queueItem {
+    flex: 0 0 min(15rem, 72vw);
+  }
+
+  .queueItem + .queueItem {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+
+  .queueButton {
+    height: 100%;
+    padding: 0.75rem 1rem 0.85rem;
+  }
+
+  .queueSeverity {
+    display: none;
+  }
+
+  .queueButton[aria-current='true']::before {
+    inset: auto 0 0 0;
+    width: auto;
+    height: 3px;
+  }
+}
+
+@media (max-width: 560px) {
+  .finding,
+  .ticketRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .finding dt,
+  .ticketRow dt {
+    margin-bottom: 0.1rem;
+  }
+
+  .table {
+    font-size: 0.875rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.6rem 0.45rem;
+  }
+
+  .table th:first-child,
+  .table td:first-child {
+    padding-left: 0;
+  }
+
+  .table th:last-child,
+  .table td:last-child {
+    padding-right: 0;
+  }
+}

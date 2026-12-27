@@ -1,0 +1,206 @@
+.contact {
+  display: flex;
+  flex-direction: column;
+}
+
+.intro {
+  margin-top: 1.5rem;
+  max-width: var(--measure);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+}
+
+.logRegion {
+  height: 19rem;
+  margin-top: 2rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  background: var(--raised);
+}
+
+.logTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-data);
+  font-size: var(--text-data);
+  line-height: 1.5;
+}
+
+.logTable th,
+.logTable td {
+  padding: 0.45rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.logTable thead th {
+  position: sticky;
+  top: 0;
+  background: var(--raised);
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.logTable tbody tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.logTable tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.logTable th:nth-child(1) {
+  width: 7.5rem;
+}
+
+.logTable th:nth-child(2) {
+  width: 34%;
+}
+
+.time {
+  white-space: nowrap;
+  color: var(--ink-soft);
+}
+
+.kind {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.logToggle {
+  align-self: flex-start;
+  margin-top: 1rem;
+}
+
+.closing {
+  display: grid;
+  gap: 3rem;
+  margin-top: var(--section);
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.ticketLine {
+  margin-top: 0.75rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  max-width: 32rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.helper {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.error {
+  color: var(--signal-text);
+  font-weight: 600;
+}
+
+.form button {
+  align-self: flex-start;
+}
+
+.linksHeading {
+  font-size: var(--text-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.linkList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.bigLink {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: clamp(1.125rem, 0.85rem + 1.4vw, 2rem);
+  font-weight: 700;
+  font-stretch: 110%;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  padding: 0.35rem 0;
+}
+
+.bigLink:hover {
+  text-decoration-thickness: 3px;
+  color: var(--signal-text);
+}
+
+.footer {
+  margin-top: var(--section);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+@media (max-width: 30rem) {
+  .logTable {
+    font-size: 0.6875rem;
+  }
+
+  .logTable th,
+  .logTable td {
+    padding: 0.45rem 0.4rem;
+  }
+
+  .logTable th:nth-child(1) {
+    width: 4.75rem;
+  }
+
+  .logTable th:nth-child(2) {
+    width: 8.25rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .closing {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+}
