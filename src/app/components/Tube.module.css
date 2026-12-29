@@ -1,0 +1,25 @@
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll path {
+      stroke-dasharray: 1 2;
+      animation: draw linear both;
+      animation-timeline: --stage;
+      animation-range: entry 35% contain 25%;
+    }
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    visibility: hidden;
+  }
+
+  1% {
+    visibility: visible;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}

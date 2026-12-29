@@ -8,14 +8,9 @@ export default function NotFound() {
   return (
     <main className={`section ${styles.page}`}>
       <h1 className={styles.heading}>Page not found</h1>
-      <p className={styles.line}>
-        That address matches nothing here. Try one of these instead.
-      </p>
-      <nav aria-label="Helpful links" className={styles.links}>
-        <Link to="/">Home</Link>
-        <Link to="/projects">Projects</Link>
-        <Link to="/contact">Contact</Link>
-      </nav>
+      <Link to="/" className="button" data-primary="">
+        Back home
+      </Link>
     </main>
   );
 }

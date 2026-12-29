@@ -7,5 +7,10 @@ export const router = createBrowserRouter([
     path,
     Component: Site,
   })),
+  {
+    path: '/lab/:demo',
+    // The demos and their monospaced font load only when someone opens one.
+    lazy: async () => ({ Component: (await import('./pages/Lab')).default }),
+  },
   { path: '*', Component: NotFound },
 ]);

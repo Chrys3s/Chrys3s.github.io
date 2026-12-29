@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Minus, Plus, Send, TriangleAlert } from 'lucide-react';
-import { logEvent } from '../../session';
 import {
   CHAIN_KEY_DOMAIN,
   DH_G,
@@ -163,7 +162,6 @@ export function RatchetDemo() {
   const [announcement, setAnnouncement] = useState('');
 
   const chainEpochRef = useRef(0);
-  const touchedRef = useRef(false);
   const sendingRef = useRef(false);
 
   // A new pair of private numbers means a new shared secret, so both chains restart from it.
@@ -201,16 +199,7 @@ export function RatchetDemo() {
     };
   }, [subtle, secretA, secretB, pubA, pubB]);
 
-  useEffect(() => {
-    if (!touchedRef.current) return;
-    const timer = window.setTimeout(() => {
-      logEvent('demo.ratchet', `Private numbers a=${a}, b=${b}, shared secret ${secretA}`);
-    }, 700);
-    return () => window.clearTimeout(timer);
-  }, [a, b, secretA]);
-
   function updatePrivate(who: 'a' | 'b', value: number) {
-    touchedRef.current = true;
     if (who === 'a') setA(value);
     else setB(value);
   }
@@ -237,7 +226,6 @@ export function RatchetDemo() {
       setAnnouncement(
         `Sent message ${number}. Both sides derived ${agree ? 'the same' : 'different'} keys and discarded the previous chain key.`,
       );
-      logEvent('demo.ratchet', `Sent message ${number}; chain key and message key discarded`);
     } catch {
       if (chainEpochRef.current === epoch) {
         setChainError('The next keys could not be derived. Try sending another message.');
@@ -292,7 +280,6 @@ export function RatchetDemo() {
             <h4 id="ratchet-channel" className={styles.colTitle}>
               Public channel
             </h4>
-            <p className={styles.colNote}>Everything sent here is visible to anyone listening.</p>
             <ul className={styles.transit}>
               <li>
                 <span>Prime modulus p</span>
@@ -325,22 +312,6 @@ export function RatchetDemo() {
             </p>
           </section>
 
-          <section className={styles.listener} aria-labelledby="ratchet-listener">
-            <h4 id="ratchet-listener" className={styles.colTitle}>
-              What a listener sees
-            </h4>
-            <p className={styles.listenLine}>
-              <code>p = {DH_P}</code>, <code>g = {DH_G}</code>, <code>A = {pubA}</code>, <code>B = {pubB}</code>
-            </p>
-            <p className={styles.colNote}>
-              Only these public values. The private numbers a and b, and the shared secret, never cross the
-              channel.
-            </p>
-            <p className={styles.smallNote}>
-              These are toy numbers: a listener could try every private value in a moment. Real systems use
-              numbers hundreds of digits long.
-            </p>
-          </section>
         </div>
 
         <section className={styles.party} aria-labelledby="ratchet-ben">
@@ -384,13 +355,7 @@ export function RatchetDemo() {
             <h4 id="ratchet-chain" className={styles.chainTitle}>
               The symmetric chain
             </h4>
-            <p className={styles.chainIntro}>
-              The shared secret seeds a chain key. Each message derives a message key and the next chain key
-              from the current one with SHA-256, using a separate label for each. Old chain keys and used
-              message keys are discarded at once, so someone who steals the current keys cannot work back to
-              earlier messages: that is forward secrecy. This is the symmetric half of the Double Ratchet; the
-              full algorithm adds new Diffie-Hellman steps.
-            </p>
+            <p className={styles.chainIntro}>Every message gets a new key. The old one is thrown away.</p>
           </div>
           {subtle ? (
             <div className={styles.chainAction}>
@@ -404,7 +369,6 @@ export function RatchetDemo() {
                 <Send size={16} aria-hidden="true" />
                 Send a message
               </button>
-              <p className={styles.smallNote}>Each press advances both chains by one message.</p>
             </div>
           ) : null}
         </div>
@@ -440,11 +404,6 @@ export function RatchetDemo() {
               </section>
               <ChainColumn title="Ben's chain" currentKey={chainB} steps={stepsB} pending={chainBusy} />
             </div>
-            <p className={styles.smallNote}>
-              SHA-256 inputs are domain-separated: “{MESSAGE_KEY_DOMAIN}” prefixes message keys and “
-              {CHAIN_KEY_DOMAIN}” prefixes chain keys. Keys appear as the first 8 bytes of the 32-byte digest.
-              Changing a private number starts a new exchange and a fresh chain.
-            </p>
           </>
         )}
         <p className="visually-hidden" role="status">

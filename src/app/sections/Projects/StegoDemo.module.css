@@ -28,14 +28,14 @@
   min-height: 2.75rem;
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--ink);
-  border-radius: 0;
+  border-radius: var(--radius);
   background: var(--raised);
   color: var(--ink);
   font: 400 var(--text-body) / 1.4 var(--font-body);
 }
 
 .input:hover {
-  border-color: var(--signal-text);
+  border-color: var(--accent-text);
 }
 
 .counter {
@@ -74,10 +74,6 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(0.75rem, 1.6vw, 1.25rem);
-  padding: clamp(0.75rem, 1.6vw, 1.25rem);
-  border-top: 2px solid var(--ink);
-  border-bottom: 1px solid var(--line);
-  background: var(--raised);
 }
 
 @media (max-width: 660px) {
@@ -97,11 +93,20 @@
 .frame {
   aspect-ratio: 3 / 2;
   border: 1px solid var(--line);
-  background: var(--ink);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
+/* The cover is a night scene, so it keeps its own palette instead of the page colours. */
 .canvas {
+  --raised: #fffce1;
+  --ink: #14132b;
+  --ink-soft: #4b4785;
+  --noise: #8b87b8;
+  --line: #9d95ff;
+  --signal: #ff8709;
+  --signal-text: #c25200;
+
   display: block;
   width: 100%;
   height: 100%;
@@ -141,13 +146,6 @@
   gap: 0.65rem;
   justify-items: start;
   min-width: 0;
-}
-
-.readHint {
-  max-width: 42ch;
-  color: var(--ink-soft);
-  font-size: 0.875rem;
-  line-height: 1.45;
 }
 
 .readResult {

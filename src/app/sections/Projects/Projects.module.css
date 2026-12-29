@@ -1,139 +1,74 @@
 .projects {
-  display: grid;
-  gap: clamp(2rem, 5vw, 4rem);
-  min-width: 0;
-}
-
-.intro {
-  display: grid;
-  gap: 1rem;
-}
-
-@media (min-width: 960px) {
-  .intro {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
-    align-items: end;
-  }
-}
-
-.lead {
-  max-width: 48ch;
-  font-size: var(--text-lead);
-  line-height: 1.4;
-}
-
-.demo {
-  display: grid;
-  gap: clamp(1.25rem, 2.5vw, 1.75rem);
-  min-width: 0;
-}
-
-.demo + .demo {
-  padding-top: clamp(2rem, 5vw, 4rem);
   border-top: 1px solid var(--line);
 }
 
-.demoHeader {
-  display: grid;
-  gap: 0.7rem;
-  min-width: 0;
-}
-
-.demoTitleRow {
+.feature {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 1.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem var(--gutter);
+  margin: clamp(2rem, 4vw, 3.5rem) 0;
 }
 
-.demoName {
-  margin: 0;
-  color: var(--ink);
-  font: 700 clamp(1.75rem, 1.4rem + 1.4vw, 2.625rem) / 1.05 var(--font-display);
-  font-stretch: 112%;
-  letter-spacing: -0.015em;
-}
-
-.demoPeriod {
-  color: var(--ink-soft);
-  font-size: var(--text-small);
-  white-space: nowrap;
-}
-
-.demoSummary {
-  max-width: 62ch;
-  color: var(--ink);
-  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
-  line-height: 1.5;
-}
-
-.demoTech {
-  color: var(--ink-soft);
-  font-size: var(--text-small);
-}
-
-.demoHonesty {
-  max-width: 68ch;
-  padding-left: 0.9rem;
-  border-left: 2px solid var(--line);
-  color: var(--ink-soft);
-  font-size: var(--text-small);
-  line-height: 1.55;
-}
-
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--line);
-}
-
-.item {
+.list li {
   display: grid;
-  gap: 0.6rem 2rem;
-  min-width: 0;
-  padding: clamp(1.1rem, 2vw, 1.5rem) 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.375rem 1.25rem;
+  padding: 1.25rem 0;
   border-top: 1px solid var(--line);
 }
 
-@media (min-width: 820px) {
-  .item {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+.list h3 {
+  font-size: var(--text-sub);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.brief {
+  grid-column: 1;
+}
+
+.field {
+  grid-column: 1;
+  color: var(--hue);
+  font-size: var(--text-small);
+}
+
+.field::first-letter {
+  text-transform: uppercase;
+}
+
+.list a {
+  grid-row: 1 / 4;
+  grid-column: 2;
+}
+
+@media (min-width: 64rem) {
+  .list li {
+    grid-template-columns: minmax(0, 1fr) calc(50% - 12.5rem - var(--gutter) * 2.5) 5rem 7.5rem;
+    gap: 0 var(--gutter);
+    min-height: 5.75rem;
   }
-}
 
-.itemHead {
-  display: grid;
-  gap: 0.2rem;
-  align-content: start;
-}
+  .list h3,
+  .list .brief,
+  .list .field,
+  .list a {
+    grid-row: 1;
+  }
 
-.itemName {
-  margin: 0;
-  color: var(--ink);
-  font: 600 1.25rem / 1.25 var(--font-body);
-  letter-spacing: -0.01em;
-}
+  .list .brief {
+    grid-column: 2;
+  }
 
-.itemPeriod {
-  color: var(--ink-soft);
-  font-size: var(--text-small);
-}
+  .list .field {
+    grid-column: 3;
+  }
 
-.itemBody {
-  display: grid;
-  gap: 0.45rem;
-  align-content: start;
-  min-width: 0;
-}
-
-.itemSummary {
-  max-width: 62ch;
-  color: var(--ink);
-}
-
-.itemTech {
-  color: var(--ink-soft);
-  font-size: var(--text-small);
+  .list a {
+    grid-column: 4;
+    justify-self: end;
+  }
 }

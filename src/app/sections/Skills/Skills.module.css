@@ -1,126 +1,84 @@
 .skills {
-  display: flex;
-  flex-direction: column;
-}
-
-.groups {
-  display: flex;
-  flex-direction: column;
-  margin-top: 2.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.group {
-  padding: 1.75rem 0;
   border-top: 1px solid var(--line);
 }
 
-.group:last-child {
-  border-bottom: 1px solid var(--line);
+.fields {
+  margin-top: clamp(1rem, 2vw, 2rem);
 }
 
-.jobButton {
-  display: inline-flex;
+.fields li {
+  display: grid;
+  grid-template-columns: clamp(4rem, 9vw, 8rem) minmax(0, 1fr);
   align-items: center;
-  gap: 0.75rem;
-  min-height: 2.75rem;
-  padding: 0.25rem 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 1.15rem + 1.6vw, 2.25rem);
-  font-weight: 700;
-  font-stretch: 75%;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  text-align: left;
-  transition: font-stretch 0.45s ease;
+  gap: 0.5rem var(--gutter);
+  padding: clamp(1.25rem, 2.4vw, 2rem) 0;
 }
 
-.jobButton:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.15em;
+.fields li + li {
+  border-top: 1px solid var(--line);
 }
 
-.selected .jobButton {
-  font-stretch: 118%;
+.fields svg {
+  width: 100%;
 }
 
-.jobMark {
-  font-family: var(--font-body);
-  font-size: 0.7em;
+.fields h3 {
+  color: var(--hue);
+  font-size: var(--text-title);
   line-height: 1;
-  color: var(--signal-text);
-  flex: none;
+  letter-spacing: -0.035em;
 }
 
-.group:not(.selected) .jobMark {
-  color: var(--ink-soft);
+.fields h3::first-letter {
+  text-transform: uppercase;
 }
 
-.groupBody {
-  margin-top: 1rem;
-  min-width: 0;
+.fields p {
+  grid-column: 1 / -1;
+  font-size: var(--text-sub);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.9em;
-  row-gap: 0.15em;
-  max-width: 100%;
-  padding: 0;
-  list-style: none;
-  font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.01em;
+.certTitle {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
 }
 
-.tool {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  font-size: clamp(1.375rem, 1.05rem + 1.8vw, 2.25rem);
-  font-stretch: 62%;
-  color: var(--ink-soft);
-  transition:
-    font-stretch 0.45s ease,
-    color 0.45s ease,
-    font-size 0.45s ease;
+.certs {
+  display: grid;
+  gap: 1.5rem var(--gutter);
+  margin-top: 1.5rem;
 }
 
-.selected .tool {
-  font-size: clamp(1.875rem, 1.2rem + 3.2vw, 3.5rem);
-  font-stretch: 138%;
-  color: var(--ink);
-}
-
-.practices {
-  max-width: var(--measure);
-  margin-top: 1rem;
-  color: var(--ink-soft);
+.certs li {
+  max-width: 24rem;
   font-size: var(--text-small);
 }
 
-.interests {
-  margin-top: 2.5rem;
-  max-width: var(--measure);
-  font-size: var(--text-lead);
-  line-height: 1.45;
+.certs span {
+  display: block;
+  color: var(--muted);
 }
 
-@media (min-width: 48rem) {
-  .group {
-    display: grid;
-    grid-template-columns: 30% 1fr;
-    gap: 2.5rem;
-    align-items: start;
+@media (min-width: 40rem) {
+  .certs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  /* The third column starts on the page centre line, level with every other section. */
+  .fields li {
+    grid-template-columns: 8rem minmax(0, 1fr) calc(50% - var(--gutter) / 2);
   }
 
-  .groupBody {
-    margin-top: 0.25rem;
+  .fields p {
+    grid-column: auto;
+  }
+
+  .certs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

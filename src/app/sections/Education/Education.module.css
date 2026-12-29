@@ -1,0 +1,88 @@
+.education {
+  border-top: 1px solid var(--line);
+}
+
+.bridge {
+  position: relative;
+  container-type: inline-size;
+  max-width: 88rem;
+  margin: clamp(1.5rem, 3vw, 2.5rem) auto 0;
+  view-timeline: --stage;
+}
+
+.bridge svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.steel {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+/* The word stands on the deck, which crosses the drawing 120 of 540 units from the bottom. */
+.city {
+  position: absolute;
+  right: 0;
+  bottom: 8.8cqw;
+  left: 0;
+  font: 400 12.8cqw / 0.74 var(--font-serif);
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.degree {
+  display: grid;
+  gap: 1.5rem var(--gutter);
+  margin-top: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.degree p {
+  font-size: var(--text-sub);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.subject {
+  white-space: nowrap;
+}
+
+.degree p span,
+.more p {
+  color: var(--muted);
+}
+
+.more {
+  display: grid;
+  gap: 2.5rem var(--gutter);
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.more h3 {
+  max-width: 30ch;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.more p {
+  font-size: var(--text-small);
+}
+
+@media (min-width: 48rem) {
+  .degree,
+  .more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .more {
+    align-items: start;
+  }
+}

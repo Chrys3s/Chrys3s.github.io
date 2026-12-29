@@ -12,7 +12,6 @@ import {
   X,
 } from 'lucide-react';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
-import { logEvent } from '../../session';
 import {
   ALERTS,
   ALERT_BY_ID,
@@ -73,7 +72,6 @@ export function Triage() {
 
   const commit = (verdict: Verdict) => {
     if (currentAnswer) return;
-    logEvent('triage.verdict', `${currentAlert.title}: ${VERDICT_LABEL[verdict]}`);
     dispatch({ type: 'commit', alertId: currentAlert.id, verdict });
   };
 
@@ -85,7 +83,6 @@ export function Triage() {
       dispatch({ type: 'next' });
       return;
     }
-    logEvent('triage.complete', `${matchedCount(state)} of 5 matched`);
     dispatch({ type: 'finish' });
   };
 
@@ -116,19 +113,13 @@ export function Triage() {
     <section
       id="triage"
       className={`section ${styles.section}`}
-      data-tone="night"
+     
       aria-labelledby="triage-heading"
       onKeyDown={handleKeyDown}
     >
       <header className={styles.header}>
-        <h2 id="triage-heading">Take a five-alert shift</h2>
-        <p className={styles.intro}>
-          These are five simulated alerts of the kind I triage in Google Workspace and Wazuh. Most alerts are not
-          attacks; the work is reading the context before deciding which ones are.
-        </p>
-        <p className={styles.note}>
-          Simulated data from one overnight shift. Names, hosts and addresses are reserved examples.
-        </p>
+        <h1 id="triage-heading">Five alerts. Which are real?</h1>
+        <p>Simulated data. Read the evidence, then make the call.</p>
       </header>
 
       <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
@@ -225,10 +216,6 @@ export function Triage() {
                 ) : (
                   <>
                     <h4 className={styles.blockTitle}>Your call</h4>
-                    <p className={styles.blockHint}>
-                      Run any checks you want first, then commit. Keys 1, 2 and 3 work while focus is inside this
-                      section.
-                    </p>
                     <div className={styles.verdicts}>
                       {VERDICT_ORDER.map((verdict, index) => (
                         <button
@@ -283,9 +270,6 @@ function AlertChecks({ alert, expanded, onToggle }: AlertChecksProps) {
       <h4 id="triage-checks-heading" className={styles.blockTitle}>
         Context checks
       </h4>
-      <p className={styles.blockHint}>
-        Optional. Each check reveals one fact the tools already hold. You can commit without them.
-      </p>
       <ul className={styles.checkList}>
         {alert.checks.map((check) => {
           const open = expanded.includes(check.id);

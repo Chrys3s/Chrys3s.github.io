@@ -1,0 +1,16 @@
+.lock {
+  aspect-ratio: 300 / 340;
+}
+
+.lock[data-open] {
+  aspect-ratio: 300 / 380;
+}
+
+/* Larger than its box, so the loose nodes can sit outside the lock. Matches MARGIN in Padlock.tsx. */
+.lock canvas {
+  position: absolute;
+  top: -12%;
+  left: -12%;
+  width: 124%;
+  height: 124%;
+}

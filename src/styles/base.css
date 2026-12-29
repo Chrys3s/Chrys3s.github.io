@@ -4,67 +4,85 @@
   box-sizing: border-box;
 }
 
-:root,
-[data-tone='day'] {
-  --ground: #dfe4e8;
-  --raised: #edf0f2;
-  --ink: #13203a;
-  --ink-soft: #46536b;
-  --noise: #8e9aab;
-  --line: #b3bdc8;
-  --signal: #ff4b1f;
-  --signal-text: #b32a06;
-  --on-signal: #13203a;
-  --clear: #0a6549;
-}
-
-[data-tone='night'] {
-  --ground: #13203a;
-  --raised: #1c2c4c;
-  --ink: #edf0f2;
-  --ink-soft: #aebace;
-  --noise: #5d6d8a;
-  --line: #34466a;
-  --signal: #ff6a42;
-  --signal-text: #ff8a69;
-  --on-signal: #13203a;
-  --clear: #6fd3ae;
-}
-
 :root {
-  --font-display: 'Anybody', 'Arial Narrow', sans-serif;
-  --font-body: 'Instrument Sans', system-ui, sans-serif;
-  --font-data: 'Martian Mono', ui-monospace, Consolas, monospace;
+  --canvas: #0e100f;
+  --panel: #191919;
+  --cream: #fffce1;
+  --muted: #a3a393;
+  --line: #42433d;
 
-  --text-data: 0.8125rem;
-  --text-small: 0.9375rem;
-  --text-body: 1.0625rem;
-  --text-lead: clamp(1.25rem, 1rem + 0.9vw, 1.625rem);
-  --text-h3: clamp(1.375rem, 1.2rem + 0.7vw, 1.75rem);
-  --text-h2: clamp(2.25rem, 1.4rem + 3.8vw, 4.75rem);
+  /* Colour is a category code. One hue per field of work, never decoration. */
+  --watch: #0ae448;
+  --test: #ff8709;
+  --network: #00bae2;
+  --build: #fec5fb;
+  --study: #9d95ff;
+  --watch-edge: linear-gradient(114deg, #0ae448 20%, #abff84 65%);
 
-  --gutter: clamp(1.25rem, 4vw, 4rem);
-  --section: clamp(5rem, 11vw, 10rem);
-  --measure: 62ch;
-  --header: 4rem;
+  /* Names used by the lab demos. */
+  --ground: var(--canvas);
+  --raised: var(--panel);
+  --ink: #fffce1;
+  --ink-soft: #a3a393;
+  --noise: #7c7c6f;
+  --signal: #ff8709;
+  --signal-text: #ff9d3a;
+  --accent: var(--watch);
+  --accent-text: var(--watch);
+  --clear: #abff84;
+
+  /* Serif introduces and speaks: labels, statements, degrees. Sans names and informs: everything else. */
+  --font-body: 'Geist Variable', system-ui, sans-serif;
+  --font-serif: 'Geist Serif', Georgia, serif;
+  /* Only for the name. */
+  --font-pixel: 'Geist Pixel', var(--font-body);
+  --font-data: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
+
+  /* Two registers only: compact text (14 to 23px) and display (34px up). */
+  --text-data: 0.875rem;
+  --text-small: 1rem;
+  --text-body: 1.1875rem;
+  --text-lead: 1.4375rem;
+  --text-h3: 1.4375rem;
+  --text-sub: clamp(1.625rem, 1.3rem + 1.35vw, 2.375rem);
+  --text-title: clamp(2.5rem, 1.6rem + 3.8vw, 5rem);
+
+  --radius: 8px;
+  --pill: 100px;
+  --gutter: clamp(1.25rem, 2.8vw, 2.5rem);
+  --section: clamp(5rem, 9vw, 8.5rem);
+  --header: 4.5rem;
+}
+
+[data-field='watch'] {
+  --hue: var(--watch);
+}
+
+[data-field='test'] {
+  --hue: var(--test);
+}
+
+[data-field='network'] {
+  --hue: var(--network);
+}
+
+[data-field='build'] {
+  --hue: var(--build);
 }
 
 html {
+  color-scheme: dark;
   scroll-padding-top: var(--header);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--ground);
-  color: var(--ink);
-  font: 400 var(--text-body) / 1.6 var(--font-body);
+  background: var(--canvas);
+  color: var(--cream);
+  font: 400 var(--text-body) / 1.35 var(--font-body);
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
-}
-
-[data-tone] {
-  background: var(--ground);
-  color: var(--ink);
 }
 
 h1,
@@ -80,38 +98,43 @@ figure {
   margin: 0;
 }
 
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
 h1,
-h2 {
-  font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 0.98;
+h2,
+h3,
+h4 {
+  font-weight: 500;
   text-wrap: balance;
 }
 
-h2 {
-  font-size: var(--text-h2);
-  font-stretch: 115%;
-  letter-spacing: -0.02em;
+h1,
+.statement {
+  font-family: var(--font-serif);
+  font-size: var(--text-title);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
 h3 {
-  font: 600 var(--text-h3) / 1.2 var(--font-body);
-  letter-spacing: -0.01em;
+  font-size: var(--text-h3);
+  line-height: 1.2;
 }
 
 p {
-  max-width: var(--measure);
   text-wrap: pretty;
 }
 
 a {
   color: inherit;
-  text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
-}
-
-a:hover {
-  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
 }
 
 button,
@@ -120,6 +143,7 @@ textarea,
 select {
   color: inherit;
   font: inherit;
+  letter-spacing: inherit;
 }
 
 button {
@@ -127,54 +151,82 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--signal);
-  outline-offset: 3px;
+  outline: 2px solid var(--cream);
+  outline-offset: 4px;
 }
 
 ::selection {
-  background: var(--signal);
-  color: var(--on-signal);
+  background: var(--cream);
+  color: var(--canvas);
 }
 
 .section {
   padding: var(--section) var(--gutter);
 }
 
+/* Every section is introduced the same way: its name in braces. */
+.eyebrow {
+  display: inline-flex;
+  gap: 0.3em;
+  font-family: var(--font-serif);
+  font-size: 1.625rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.eyebrow::before {
+  content: '{';
+  content: '{' / '';
+}
+
+.eyebrow::after {
+  content: '}';
+  content: '}' / '';
+}
+
+/* Outlined only. The one primary action on a screen carries the gradient edge. */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 1.25rem;
-  border: 1px solid var(--ink);
-  border-radius: 0;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.625rem 1.5rem;
+  border: 1.5px solid var(--cream);
+  border-radius: var(--pill);
   background: transparent;
-  color: var(--ink);
-  font-weight: 600;
+  color: var(--cream);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.1;
   text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
-.button:hover {
-  background: var(--ink);
-  color: var(--ground);
+.button:hover:not(:disabled) {
+  background: var(--cream);
+  color: var(--canvas);
 }
 
 .button[data-primary] {
-  border-color: var(--signal);
-  background: var(--signal);
-  color: var(--on-signal);
+  border-color: transparent;
+  background: linear-gradient(var(--canvas), var(--canvas)) padding-box, var(--watch-edge) border-box;
 }
 
-.button[data-primary]:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--ground);
+.button[data-primary]:hover:not(:disabled) {
+  background: var(--watch-edge) border-box;
+  color: var(--canvas);
 }
 
 .button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
+}
+
+.button svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .visually-hidden {
@@ -191,6 +243,7 @@ button {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

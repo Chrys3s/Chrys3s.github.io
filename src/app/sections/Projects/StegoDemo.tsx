@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { Check, TriangleAlert } from 'lucide-react';
-import { logEvent } from '../../session';
 import { paintCover } from './cover';
 import {
   STEGO_HEIGHT,
@@ -38,8 +37,6 @@ export function StegoDemo() {
   const stegoRef = useRef<HTMLCanvasElement>(null);
   const bitsRef = useRef<HTMLCanvasElement>(null);
   const coverRef = useRef<RgbaImage | null>(null);
-  const metricsRef = useRef<Metrics | null>(null);
-  const logTimerRef = useRef<number | null>(null);
 
   // The cover only depends on the palette, so paint it once and reuse its pixels for every message.
   useEffect(() => {
@@ -51,9 +48,6 @@ export function StegoDemo() {
     } catch (error) {
       setEmbedError(error instanceof Error ? error.message : 'The cover image could not be drawn.');
     }
-    return () => {
-      if (logTimerRef.current !== null) window.clearTimeout(logTimerRef.current);
-    };
   }, []);
 
   useEffect(() => {
@@ -85,11 +79,9 @@ export function StegoDemo() {
         bytes: outcome.bytes,
         capacity: outcome.capacityBytes,
       };
-      metricsRef.current = next;
       setMetrics(next);
       setEmbedError(null);
     } catch (error) {
-      metricsRef.current = null;
       setMetrics(null);
       setEmbedError(error instanceof Error ? error.message : 'The message could not be embedded.');
     }
@@ -100,12 +92,6 @@ export function StegoDemo() {
     setMessage(next);
     // The decoded line belongs to the previous message, so clear it until asked again.
     setReadBack(null);
-    if (logTimerRef.current !== null) window.clearTimeout(logTimerRef.current);
-    logTimerRef.current = window.setTimeout(() => {
-      logTimerRef.current = null;
-      const current = metricsRef.current;
-      if (current) logEvent('demo.stego', `Hid ${countCodePoints(next)} characters in ${current.pixelsChanged} pixels`);
-    }, 1000);
   }
 
   function handleReadBack() {
@@ -121,13 +107,11 @@ export function StegoDemo() {
       const pixels = context.getImageData(0, 0, STEGO_WIDTH, STEGO_HEIGHT);
       const text = decodeMessage({ data: pixels.data, width: pixels.width, height: pixels.height });
       setReadBack({ ok: true, text });
-      logEvent('demo.stego', 'Read the message back from the pixels');
     } catch (error) {
       setReadBack({
         ok: false,
         error: error instanceof Error ? error.message : 'The message could not be read back.',
       });
-      logEvent('demo.stego', 'Read back failed');
     }
   }
 
@@ -155,8 +139,7 @@ export function StegoDemo() {
           </span>
         </div>
         <p id="stego-message-hint" className={styles.hint}>
-          Up to {STEGO_LIMIT} characters, stored as UTF-8. A 2-byte length goes in first, then each bit replaces
-          the lowest bit of one red, green or blue channel value. The image updates as you type.
+          The image updates as you type.
         </p>
         {embedError ? (
           <p className={styles.error} role="alert">
@@ -182,7 +165,6 @@ export function StegoDemo() {
           </div>
           <figcaption className={styles.caption}>
             <span className={styles.captionTitle}>Original</span>
-            The cover image. Every colour value is even, so its lowest bits all start at zero.
           </figcaption>
         </figure>
 
@@ -201,7 +183,7 @@ export function StegoDemo() {
           </div>
           <figcaption className={styles.caption}>
             <span className={styles.captionTitle}>With the message</span>
-            The image that holds the message. It looks the same as the original.
+            Looks identical.
           </figcaption>
         </figure>
 
@@ -220,8 +202,7 @@ export function StegoDemo() {
           </div>
           <figcaption className={styles.caption}>
             <span className={styles.captionTitle}>Lowest bits, amplified</span>
-            Each channel's lowest bit is blown up to black or white, which turns the hidden bits into a noisy
-            band. A longer message, or UTF-8 characters that take more bytes, makes a taller band.
+            The message, made visible.
           </figcaption>
         </figure>
       </div>
@@ -231,9 +212,6 @@ export function StegoDemo() {
           <button type="button" className="button" data-primary onClick={handleReadBack}>
             Read the message back
           </button>
-          <p className={styles.readHint}>
-            Decodes the message from the pixels of the middle image, not from the input above.
-          </p>
           <div className={styles.readResult} role="status">
             {readBack ? (
               readBack.ok ? (

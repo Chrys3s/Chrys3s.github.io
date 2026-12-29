@@ -16,6 +16,7 @@ export const experience = [
     org: 'CyberXchange',
     place: 'Work from home',
     period: 'Jun 2026 to present',
+    brief: 'Monitoring, triage and ticketing in Elastic Security, Wazuh and Google Workspace.',
     points: [
       'Monitor and report security events.',
       'Triage alerts across Google Workspace and Wazuh indices.',
@@ -26,9 +27,10 @@ export const experience = [
   },
   {
     title: 'Intern',
-    org: 'Pheme Software Pvt. Ltd.',
+    org: 'Pheme Software',
     place: 'Work from home',
     period: 'Jun 2021 to Aug 2021',
+    brief: 'Authentication, IAM and REST APIs in Flask.',
     points: [
       'Implemented user authentication and IAM.',
       'Created REST APIs in Flask.',
@@ -79,7 +81,9 @@ export const projects = [
     summary:
       'Implemented and compared video steganography algorithms with custom encryption, then tested how well each one resisted detection.',
     tech: ['Python', 'Cryptography', 'Steganography', 'Security testing'],
-    demo: 'stego',
+    brief: 'Hiding messages in video, then trying to detect them.',
+    field: 'test',
+    demo: 'm-stego',
   },
   {
     id: 'bluevault',
@@ -88,7 +92,9 @@ export const projects = [
     summary:
       'An end-to-end encrypted Bluetooth chat application. It uses Diffie-Hellman key exchange, and the Double Ratchet algorithm for confidentiality and forward secrecy.',
     tech: ['Bluetooth', 'Diffie-Hellman', 'Double Ratchet'],
-    demo: 'ratchet',
+    brief: 'End-to-end encrypted chat over Bluetooth.',
+    field: 'network',
+    demo: 'bluevault',
   },
   {
     id: 'log-analysis',
@@ -97,7 +103,9 @@ export const projects = [
     summary:
       'A terminal tool that parses and manages logs with regular expressions and pattern matching, converting unstructured logs to CSV for further security analytics.',
     tech: ['Python', 'Regular expressions', 'CSV'],
-    demo: null,
+    brief: 'Raw logs in, CSV out.',
+    field: 'watch',
+    demo: 'parser',
   },
   {
     id: 'kalam',
@@ -106,6 +114,8 @@ export const projects = [
     summary:
       'A full-stack interactive platform for learning web development, with authentication, authorization and secure data handling.',
     tech: ['ReactJS', 'Python', 'Flask'],
+    brief: 'A platform for learning web development.',
+    field: 'build',
     demo: null,
   },
   {
@@ -115,6 +125,8 @@ export const projects = [
     summary:
       'A Streamlit interface for comparing time-series prediction models built with dense and recurrent neural networks.',
     tech: ['Python', 'TensorFlow', 'Streamlit'],
+    brief: 'Neural networks compared on time-series data.',
+    field: 'build',
     demo: null,
   },
   {
@@ -124,6 +136,8 @@ export const projects = [
     summary:
       'A terminal application that secures information by combining steganography with a custom-designed encryption algorithm.',
     tech: ['Python', 'Steganography', 'Encryption'],
+    brief: 'Information hidden behind a cipher I designed.',
+    field: 'build',
     demo: null,
   },
 ] as const;
@@ -131,6 +145,7 @@ export const projects = [
 export const skillGroups = [
   {
     job: 'Watch and triage',
+    field: 'watch',
     tools: ['Elastic Security', 'Wazuh', 'Google Workspace'],
     practices: [
       'Security monitoring',
@@ -144,6 +159,7 @@ export const skillGroups = [
   },
   {
     job: 'Test and break',
+    field: 'test',
     tools: ['Kali Linux', 'Burp Suite', 'OWASP ZAP', 'Metasploit', 'Sqlmap', 'Nessus'],
     practices: [
       'Penetration testing',
@@ -154,14 +170,16 @@ export const skillGroups = [
   },
   {
     job: 'Read the network',
+    field: 'network',
     tools: ['Wireshark', 'Nmap', 'Netcat'],
     practices: ['Network security'],
   },
   {
     job: 'Build and automate',
+    field: 'build',
     tools: ['Python', 'JavaScript', 'Linux', 'Windows'],
     practices: ['Secure coding', 'Application security'],
   },
-];
+] as const;
 
 export const interests = ['Blue teaming', 'Red teaming', 'Cloud security', 'Digital forensics'];

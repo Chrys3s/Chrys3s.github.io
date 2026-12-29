@@ -17,6 +17,10 @@ const routes = {
   skills: 'Skills',
   projects: 'Projects',
   contact: 'Contact',
+  'lab/triage': 'Alert triage',
+  'lab/parser': 'Log parser',
+  'lab/m-stego': 'M-Stego',
+  'lab/bluevault': 'BlueVault',
 };
 
 function replaceRequired(html, pattern, replacement, label) {

@@ -60,7 +60,7 @@
   height: 2.75rem;
   padding: 0;
   border: 1px solid var(--ink);
-  border-radius: 0;
+  border-radius: var(--pill);
   background: transparent;
   color: var(--ink);
   transition: background-color 120ms ease, color 120ms ease;
@@ -92,7 +92,7 @@
   width: 100%;
   min-height: 2.75rem;
   margin: 0;
-  accent-color: var(--signal);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
@@ -126,10 +126,10 @@
 
 .factSignal {
   margin-top: 0.15rem;
-  padding: 0.6rem 0 0.6rem 0.7rem;
+  padding: 0.6rem 0.7rem;
   border-top: 2px solid var(--ink);
-  border-left: 3px solid var(--signal);
-  background: color-mix(in srgb, var(--signal) 12%, transparent);
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .factSignal dt {
@@ -148,16 +148,9 @@
   min-width: 0;
 }
 
-.channel,
-.listener {
-  min-width: 0;
+.channel {
   padding-top: 0.85rem;
   border-top: 2px solid var(--ink);
-}
-
-.listener {
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--line);
 }
 
 .colNote {
@@ -172,11 +165,6 @@
   color: var(--ink-soft);
   font-size: 0.8125rem;
   line-height: 1.5;
-}
-
-.listener .smallNote,
-.colNote + .smallNote {
-  margin-top: 0.5rem;
 }
 
 .transit {
@@ -229,17 +217,6 @@
   margin-top: 0.1em;
 }
 
-.listenLine {
-  margin-bottom: 0.5rem;
-  color: var(--ink);
-  font: 500 var(--text-data) / 1.7 var(--font-data);
-  overflow-wrap: anywhere;
-}
-
-.listenLine code {
-  font: inherit;
-}
-
 /* Chain */
 
 .chain {
@@ -258,7 +235,8 @@
 
 @media (min-width: 860px) {
   .chainHead {
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
     gap: 2rem;
   }
 }
@@ -294,7 +272,7 @@
   align-items: flex-start;
   max-width: 62ch;
   padding: 0.85rem 1rem;
-  border-left: 3px solid var(--signal);
+  border-left: 3px solid var(--accent);
   background: var(--raised);
   color: var(--ink);
   font-size: var(--text-small);
@@ -328,11 +306,6 @@
   border-top: 2px solid var(--ink);
 }
 
-.chainMiddle {
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--line);
-}
-
 .chainCol .colTitle,
 .chainMiddle .colTitle {
   margin-bottom: 0.6rem;
@@ -352,7 +325,7 @@
 .currentKey code {
   display: inline-block;
   padding: 0.3rem 0.5rem;
-  border-left: 3px solid var(--signal);
+  border-left: 3px solid var(--accent);
   background: var(--raised);
   color: var(--ink);
   font: 600 var(--text-data) / 1.5 var(--font-data);

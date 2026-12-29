@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, CSSProperties, KeyboardEvent } from 'react';
-import { Check, TriangleAlert } from 'lucide-react';
-import { profile, publication } from '../../content';
-import { logEvent } from '../../session';
+import { TriangleAlert } from 'lucide-react';
 import { PARSER_LINES, PRESETS } from './logs';
 import type { ParserPreset } from './logs';
 import { CSV_BOM, describeRegexError, highlightLine, toCsv } from './parserCore';
-import type { HighlightSegment, MatchRequest, MatchResponse, MatchResult, MatchRow } from './parserCore';
+import type { HighlightSegment, MatchRequest, MatchResponse, MatchRow } from './parserCore';
 import styles from './Parser.module.css';
 
 const DEBOUNCE_MS = 120;
 const TIMEOUT_MS = 300;
-const SETTLE_LOG_MS = 1000;
 const COLUMN_SWATCHES = 5;
 const DEFAULT_PRESET = PRESETS[0];
 
@@ -20,9 +17,7 @@ const TIMEOUT_MESSAGE =
   'This pattern took longer than 300 ms, so the match was stopped and the matcher was restarted. Some patterns backtrack badly; try making the wildcards more specific.';
 
 interface RunMeta {
-  source: string;
   animate: boolean;
-  presetLabel?: string;
 }
 
 interface DisplayResult {
@@ -31,22 +26,6 @@ interface DisplayResult {
   /** Bumped only for animated results so untouched rows keep their DOM node. */
   generation: number;
   animated: boolean;
-}
-
-interface Outcome {
-  ok: boolean;
-  detail: string;
-}
-
-function shorten(source: string, limit = 48): string {
-  return source.length > limit ? `${source.slice(0, limit - 1)}…` : source;
-}
-
-function describeOutcome(result: MatchResult, label: string): string {
-  const linesHit = new Set(result.rows.map((row) => row.line)).size;
-  const rowWord = result.rows.length === 1 ? 'row' : 'rows';
-  const lineWord = linesHit === 1 ? 'line' : 'lines';
-  return `${label}: ${result.rows.length} ${rowWord} from ${linesHit} ${lineWord}`;
 }
 
 function countLabel(rows: readonly MatchRow[]): string {
@@ -116,10 +95,8 @@ export function Parser() {
   const seqRef = useRef(0);
   const timeoutRef = useRef<number | null>(null);
   const debounceRef = useRef<number | null>(null);
-  const logTimerRef = useRef<number | null>(null);
-  const outcomeRef = useRef<Outcome | null>(null);
   const generationRef = useRef(0);
-  const metaRef = useRef<RunMeta>({ source: DEFAULT_PRESET.pattern, animate: false });
+  const metaRef = useRef<RunMeta>({ animate: false });
 
   const handleMessage = useCallback((event: MessageEvent<MatchResponse>) => {
     const data = event.data;
@@ -130,15 +107,11 @@ export function Parser() {
     }
     const meta = metaRef.current;
     if (!data.ok) {
-      outcomeRef.current = { ok: false, detail: '' };
       setError(data.message);
       return;
     }
 
     const { result } = data;
-    const label = meta.presetLabel ? `Preset "${meta.presetLabel}"` : `Pattern "${shorten(meta.source)}"`;
-    outcomeRef.current = { ok: true, detail: describeOutcome(result, label) };
-
     setError(null);
     setActive(null);
     setExported(null);
@@ -150,7 +123,6 @@ export function Parser() {
       generation: generationRef.current,
       animated,
     });
-    if (meta.presetLabel) logEvent('parser.match', outcomeRef.current.detail);
   }, []);
 
   const attachWorker = useCallback(() => {
@@ -167,7 +139,6 @@ export function Parser() {
       }
       // Invalidate the crashed request so a late reply cannot land on a newer one.
       seqRef.current += 1;
-      outcomeRef.current = { ok: false, detail: '' };
       setError('The matcher stopped unexpectedly and was restarted. Try a simpler pattern.');
     };
     return worker;
@@ -181,25 +152,17 @@ export function Parser() {
     }
   }, []);
 
-  const clearLogTimer = useCallback(() => {
-    if (logTimerRef.current !== null) {
-      window.clearTimeout(logTimerRef.current);
-      logTimerRef.current = null;
-    }
-  }, []);
-
   const dispatch = useCallback(
-    (source: string, animate: boolean, presetLabel?: string) => {
+    (source: string, animate: boolean) => {
       if (debounceRef.current !== null) {
         window.clearTimeout(debounceRef.current);
         debounceRef.current = null;
       }
       cancelInFlight();
-      outcomeRef.current = null;
 
       if (!workerRef.current) workerRef.current = attachWorker();
       const id = seqRef.current;
-      metaRef.current = { source, animate, presetLabel };
+      metaRef.current = { animate };
       setError(null);
       const request: MatchRequest = { id, source, lines: PARSER_LINES };
       workerRef.current.postMessage(request);
@@ -212,7 +175,6 @@ export function Parser() {
         const stuck = workerRef.current;
         workerRef.current = null;
         stuck?.terminate();
-        outcomeRef.current = { ok: false, detail: '' };
         setError(TIMEOUT_MESSAGE);
       }, TIMEOUT_MS);
     },
@@ -224,27 +186,15 @@ export function Parser() {
     return () => {
       if (debounceRef.current !== null) window.clearTimeout(debounceRef.current);
       if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
-      if (logTimerRef.current !== null) window.clearTimeout(logTimerRef.current);
       workerRef.current?.terminate();
       workerRef.current = null;
     };
   }, [dispatch]);
 
-  function scheduleSettledLog() {
-    clearLogTimer();
-    logTimerRef.current = window.setTimeout(() => {
-      logTimerRef.current = null;
-      const outcome = outcomeRef.current;
-      if (outcome?.ok) logEvent('parser.match', outcome.detail);
-    }, SETTLE_LOG_MS);
-  }
-
   function handlePatternChange(event: ChangeEvent<HTMLTextAreaElement>) {
     const value = event.target.value;
     setPattern(value);
     setError(null);
-    outcomeRef.current = null;
-    clearLogTimer();
     if (debounceRef.current !== null) {
       window.clearTimeout(debounceRef.current);
       debounceRef.current = null;
@@ -263,7 +213,6 @@ export function Parser() {
       debounceRef.current = null;
       dispatch(value, false);
     }, DEBOUNCE_MS);
-    scheduleSettledLog();
   }
 
   function handlePatternKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -274,14 +223,12 @@ export function Parser() {
       return;
     }
     dispatch(pattern, false);
-    if (logTimerRef.current === null) scheduleSettledLog();
   }
 
   function choosePreset(preset: ParserPreset) {
-    clearLogTimer();
     setPattern(preset.pattern);
     setExported(null);
-    dispatch(preset.pattern, true, preset.label);
+    dispatch(preset.pattern, true);
   }
 
   function exportCsv() {
@@ -298,8 +245,6 @@ export function Parser() {
     // Give the download a moment to start reading the blob before releasing it.
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     const rowWord = display.rows.length === 1 ? 'row' : 'rows';
-    const columnWord = display.columns.length === 1 ? 'column' : 'columns';
-    logEvent('parser.export', `Exported ${display.rows.length} ${rowWord} and ${display.columns.length} ${columnWord} to parsed-logs.csv`);
     setExported(`Exported ${display.rows.length} ${rowWord} to parsed-logs.csv.`);
   }
 
@@ -333,23 +278,10 @@ export function Parser() {
 
   return (
     <section id="parser" className={`section ${styles.parser}`} aria-labelledby="parser-title">
-      <div className={styles.intro}>
-        <h2 id="parser-title">The paper, running</h2>
-        <div className={styles.introText}>
-          <p className={styles.lead}>
-            In 2021 I published a systematic approach for analysing log files using string matching and regular
-            expressions. This is a small illustration of the idea: a pattern turns the raw log into a table.
-          </p>
-          <p className={styles.citation}>
-            {profile.name}. <cite>{publication.title}</cite>. {publication.publisher}, {publication.series}.{' '}
-            {publication.event}.
-          </p>
-          <p className={styles.demoNote}>
-            The log is made up for this demo and uses reserved example addresses. Patterns run in your browser,
-            and nothing you type leaves the page.
-          </p>
-        </div>
-      </div>
+      <header className={styles.intro}>
+        <h1 id="parser-title">Raw logs in, table out.</h1>
+        <p>The idea in my paper: a pattern turns noise into rows.</p>
+      </header>
 
       <div className={styles.presets} role="group" aria-label="Preset patterns">
         {PRESETS.map((preset) => {
@@ -362,9 +294,6 @@ export function Parser() {
               aria-pressed={pressed}
               onClick={() => choosePreset(preset)}
             >
-              <span className={styles.presetMark} aria-hidden="true">
-                {pressed ? <Check size={16} strokeWidth={2.5} /> : null}
-              </span>
               {preset.label}
             </button>
           );
@@ -400,8 +329,7 @@ export function Parser() {
             </p>
           ) : null}
           <p id="parser-hint" className={styles.hint}>
-            Named groups such as <code>{'(?<user>…)'}</code> become table columns. Changes run as you type;
-            press Enter to run at once.
+            Each named group becomes a column.
           </p>
         </div>
 
@@ -521,14 +449,9 @@ export function Parser() {
               data-primary
               onClick={exportCsv}
               disabled={!hasRows}
-              aria-describedby="parser-export-note"
             >
               Export CSV
             </button>
-            <p id="parser-export-note" className={styles.exportNote}>
-              Cells that start with =, +, -, @, tab or carriage return get a leading apostrophe so spreadsheets
-              treat them as text, and quotes and commas are escaped.
-            </p>
             {exported ? (
               <p className={styles.exportStatus} role="status">
                 {exported}

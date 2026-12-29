@@ -3,26 +3,13 @@
 }
 
 .header {
-  max-width: 72rem;
-}
-
-.intro {
-  margin-top: 1.5rem;
-  max-width: 56ch;
-  font-size: var(--text-lead);
-  line-height: 1.45;
-  color: var(--ink);
-}
-
-.note {
-  margin-top: 0.9rem;
-  max-width: 62ch;
-  font-size: var(--text-small);
-  line-height: 1.5;
-  color: var(--ink-soft);
+  display: grid;
+  gap: 1rem;
 }
 
 .surface {
+  overflow: hidden;
+  border-radius: var(--radius);
   margin-top: clamp(2rem, 5vw, 3.5rem);
   display: grid;
   grid-template-columns: minmax(15rem, 18.5rem) minmax(0, 1fr);
@@ -94,8 +81,8 @@
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
-  width: 3px;
-  background: var(--ink);
+  width: 5px;
+  background: var(--accent);
 }
 
 .queueButton:focus-visible {
@@ -157,8 +144,7 @@
 .detailTitle {
   margin: 0;
   max-width: none;
-  font: 600 var(--text-h3) / 1.2 var(--font-body);
-  letter-spacing: -0.01em;
+  font: 500 var(--text-sub) / 1.15 var(--font-body);
   text-wrap: balance;
 }
 
@@ -347,7 +333,7 @@
   height: 1.65rem;
   padding: 0 0.25rem;
   border: 1px solid currentColor;
-  border-radius: 0;
+  border-radius: 4px;
   background: transparent;
   font: 600 var(--text-data) / 1 var(--font-data);
 }
@@ -465,8 +451,7 @@
 .handoverTitle {
   margin: 0;
   max-width: none;
-  font: 600 var(--text-h3) / 1.2 var(--font-body);
-  letter-spacing: -0.01em;
+  font: 500 var(--text-sub) / 1.15 var(--font-body);
 }
 
 .handoverLead {
@@ -635,7 +620,7 @@
   .queueButton[aria-current='true']::before {
     inset: auto 0 0 0;
     width: auto;
-    height: 3px;
+    height: 5px;
   }
 }
 

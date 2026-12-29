@@ -1,0 +1,47 @@
+/* Each demo is lit in the colour of its field. */
+.lab {
+  --accent: var(--hue);
+  --accent-text: var(--hue);
+}
+
+.lab :global(.section) {
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.tabs {
+  display: flex;
+  gap: 1.75rem;
+  overflow-x: auto;
+  padding: 0 var(--gutter);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-small);
+}
+
+.tabs a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 3.25rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.tabs a:focus-visible {
+  outline-offset: -4px;
+}
+
+.tabs a:hover,
+.tabs a[aria-current='page'] {
+  color: var(--cream);
+}
+
+.tabs a[aria-current='page'] {
+  box-shadow: inset 0 -2px var(--cream);
+}
+
+.intro {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
