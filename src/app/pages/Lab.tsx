@@ -21,7 +21,9 @@ export default function Lab() {
   const { demo } = useParams();
   const current = DEMOS.find((item) => item.id === demo);
   usePageTitle(current?.title ?? 'Page not found');
-  useEffect(() => window.scrollTo(0, 0), [demo]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [demo]);
 
   if (!current) return <NotFound />;
 

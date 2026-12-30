@@ -16,7 +16,9 @@ export function Chrome() {
   const { pathname, hash, key } = useLocation();
   const [open, setOpen] = useState(false);
 
-  useEffect(() => setOpen(false), [key]);
+  useEffect(() => {
+    setOpen(false);
+  }, [key]);
 
   useEffect(() => {
     if (!open) return;
