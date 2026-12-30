@@ -217,6 +217,22 @@
   margin-top: 0.1em;
 }
 
+.match code {
+  font: 600 0.8125rem / 1.4 var(--font-data);
+  overflow-wrap: anywhere;
+}
+
+.control .currentKey {
+  margin-bottom: 0;
+}
+
+.handshakeButton {
+  justify-self: start;
+  min-height: 2.5rem;
+  padding: 0.4rem 1rem;
+  font-size: 0.875rem;
+}
+
 /* Chain */
 
 .chain {
@@ -308,6 +324,10 @@
 
 .chainCol .colTitle,
 .chainMiddle .colTitle {
+  margin-bottom: 0.6rem;
+}
+
+.chainMiddle .colNote {
   margin-bottom: 0.6rem;
 }
 

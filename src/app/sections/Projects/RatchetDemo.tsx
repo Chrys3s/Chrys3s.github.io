@@ -1,27 +1,58 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Minus, Plus, Send, TriangleAlert } from 'lucide-react';
+import { Check, RotateCcw, Send, TriangleAlert } from 'lucide-react';
 import {
-  CHAIN_KEY_DOMAIN,
-  DH_G,
-  DH_P,
-  DH_PRIVATE_MAX,
-  DH_PRIVATE_MIN,
-  MESSAGE_KEY_DOMAIN,
-  advanceChain,
+  bytesEqual,
   fingerprint,
-  initialChainKey,
-  publicValue,
-  sharedValue,
+  performHandshake,
+  ratchetDecrypt,
+  ratchetEncrypt,
+  textEncoder,
   toHex,
+  type Bytes,
+  type Header,
+  type Keypair,
+  type RatchetState,
 } from './ratchet';
 import styles from './RatchetDemo.module.css';
 
-type ByteKey = Uint8Array<ArrayBuffer>;
+type Side = 'asha' | 'ben';
 
-interface SentStep {
-  number: number;
-  previousChain: string;
-  messageKey: string;
+interface HandshakeView {
+  ashaEphemeral: Keypair;
+  benEphemeral: Keypair;
+  benRatchet: Keypair;
+  ashaRatchetPublic: Bytes;
+  sharedA: Bytes;
+  sharedB: Bytes;
+}
+
+interface ChainEvent {
+  id: string;
+  messageNumber: number;
+  role: 'sent' | 'received';
+  previousChainKey: Bytes;
+  nextChainKey: Bytes;
+  messageKey: Bytes;
+  dhRatchet: boolean;
+}
+
+interface WireMessage {
+  id: number;
+  from: Side;
+  header: Header;
+  headerBytes: number;
+  ciphertextBytes: number;
+}
+
+interface Session {
+  handshake: HandshakeView;
+  stateA: RatchetState;
+  stateB: RatchetState;
+  historyA: ChainEvent[];
+  historyB: ChainEvent[];
+  sent: WireMessage[];
+  nextSender: Side;
+  nextNumber: number;
 }
 
 function getSubtle(): SubtleCrypto | null {
@@ -34,100 +65,92 @@ function getSubtle(): SubtleCrypto | null {
   }
 }
 
-interface PrivateControlProps {
-  id: string;
-  person: string;
-  value: number;
-  min: number;
-  max: number;
-  onChange: (value: number) => void;
+const NAME: Record<Side, string> = { asha: 'Asha', ben: 'Ben' };
+
+function other(side: Side): Side {
+  return side === 'asha' ? 'ben' : 'asha';
 }
 
-function PrivateControl({ id, person, value, min, max, onChange }: PrivateControlProps) {
-  return (
-    <div className={styles.control}>
-      <label className={styles.controlLabel} htmlFor={id}>
-        {person}'s private number
-      </label>
-      <div className={styles.stepperRow}>
-        <button
-          type="button"
-          className={styles.stepButton}
-          onClick={() => onChange(Math.max(min, value - 1))}
-          disabled={value <= min}
-          aria-label={`Decrease ${person}'s private number`}
-        >
-          <Minus size={16} aria-hidden="true" />
-        </button>
-        <output className={styles.stepValue} htmlFor={id}>
-          {value}
-        </output>
-        <button
-          type="button"
-          className={styles.stepButton}
-          onClick={() => onChange(Math.min(max, value + 1))}
-          disabled={value >= max}
-          aria-label={`Increase ${person}'s private number`}
-        >
-          <Plus size={16} aria-hidden="true" />
-        </button>
-        <span className={styles.stepRange}>
-          between {min} and {max}
-        </span>
-      </div>
-      <input
-        id={id}
-        className={styles.range}
-        type="range"
-        min={min}
-        max={max}
-        step={1}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-      />
-    </div>
-  );
+function plaintextFor(from: Side, number: number): string {
+  return from === 'asha'
+    ? `Message ${number} from Asha: meet me at the usual place.`
+    : `Message ${number} from Ben: on my way.`;
+}
+
+async function createSession(subtle: SubtleCrypto): Promise<Session> {
+  const handshake = await performHandshake(subtle);
+  return {
+    handshake: {
+      ashaEphemeral: handshake.ashaEphemeral,
+      benEphemeral: handshake.benEphemeral,
+      benRatchet: handshake.benRatchet,
+      ashaRatchetPublic: handshake.ashaRatchetPublic,
+      sharedA: handshake.sharedA,
+      sharedB: handshake.sharedB,
+    },
+    stateA: handshake.stateA,
+    stateB: handshake.stateB,
+    historyA: [],
+    historyB: [],
+    sent: [],
+    nextSender: 'asha',
+    nextNumber: 1,
+  };
 }
 
 interface ChainColumnProps {
   title: string;
-  currentKey: ByteKey | null;
-  steps: SentStep[];
-  pending: boolean;
+  state: RatchetState;
+  history: ChainEvent[];
 }
 
-function ChainColumn({ title, currentKey, steps, pending }: ChainColumnProps) {
+function ChainColumn({ title, state, history }: ChainColumnProps) {
   return (
     <div className={styles.chainCol}>
       <h4 className={styles.colTitle}>{title}</h4>
-      <p className={styles.keyLabel}>Current chain key, CK {steps.length}</p>
+      <p className={styles.keyLabel}>Root chain, RK</p>
       <p className={styles.currentKey}>
-        <code>{currentKey ? fingerprint(currentKey) : pending ? 'deriving…' : 'not available'}</code>
+        <code title={toHex(state.rootKey)}>{fingerprint(state.rootKey)}</code>
       </p>
-      {steps.length === 0 ? (
+      <p className={styles.keyLabel}>Sending chain, CKs · N {state.nSend}</p>
+      <p className={styles.currentKey}>
+        <code title={state.ckSend ? toHex(state.ckSend) : undefined}>
+          {state.ckSend ? fingerprint(state.ckSend) : 'not started'}
+        </code>
+      </p>
+      <p className={styles.keyLabel}>Receiving chain, CKr · N {state.nRecv}</p>
+      <p className={styles.currentKey}>
+        <code title={state.ckRecv ? toHex(state.ckRecv) : undefined}>
+          {state.ckRecv ? fingerprint(state.ckRecv) : 'not started'}
+        </code>
+      </p>
+      {history.length === 0 ? (
         <p className={styles.chainEmpty}>
-          {pending
-            ? 'Deriving the first chain key from the shared secret.'
-            : 'No messages sent yet. Send one to advance the chain.'}
+          No messages yet. Send one to advance a chain.
         </p>
       ) : (
         <>
           <p className={styles.keyLabel}>Discarded keys</p>
           <ol className={styles.discarded}>
-            {steps
+            {history
               .slice()
               .reverse()
-              .map((step) => (
-                <li key={step.number} className={styles.discardItem}>
-                  <span className={styles.stepTag}>Message {step.number}</span>
+              .map((event) => (
+                <li key={event.id} className={styles.discardItem}>
+                  <span className={styles.stepTag}>
+                    Message {event.messageNumber} · {event.role}
+                    {event.dhRatchet ? ' · DH ratchet' : ''}
+                  </span>
                   <span className={styles.oldKey}>
-                    <span className={styles.keyName}>CK {step.number - 1}</span>{' '}
-                    <s>{step.previousChain}</s>
+                    <span className={styles.keyName}>CK</span>{' '}
+                    <s title={`${toHex(event.previousChainKey)} → ${toHex(event.nextChainKey)}`}>
+                      {fingerprint(event.previousChainKey)}
+                    </s>
                     <span className="visually-hidden"> discarded</span>
                   </span>
                   <span className={styles.oldKey}>
-                    <span className={styles.keyName}>MK {step.number}</span>{' '}
-                    <s>{step.messageKey}</s>
+                    <span className={styles.keyName}>MK</span>{' '}
+                    <s title={toHex(event.messageKey)}>{fingerprint(event.messageKey)}</s>
                     <span className="visually-hidden"> used once, then discarded</span>
                   </span>
                 </li>
@@ -140,103 +163,235 @@ function ChainColumn({ title, currentKey, steps, pending }: ChainColumnProps) {
 }
 
 export function RatchetDemo() {
-  const [a, setA] = useState(7);
-  const [b, setB] = useState(12);
-
-  const pubA = publicValue(a);
-  const pubB = publicValue(b);
-  // Each side derives its own copy: Asha uses her a and Ben's public value, Ben the other way round.
-  const secretA = sharedValue(a, pubB);
-  const secretB = sharedValue(b, pubA);
-  const secretsMatch = secretA === secretB;
-
   const subtle = useMemo(getSubtle, []);
-
-  const [chainA, setChainA] = useState<ByteKey | null>(null);
-  const [chainB, setChainB] = useState<ByteKey | null>(null);
-  const [stepsA, setStepsA] = useState<SentStep[]>([]);
-  const [stepsB, setStepsB] = useState<SentStep[]>([]);
-  const [chainBusy, setChainBusy] = useState(false);
-  const [chainError, setChainError] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const epochRef = useRef(0);
 
-  const chainEpochRef = useRef(0);
-  const sendingRef = useRef(false);
-
-  // A new pair of private numbers means a new shared secret, so both chains restart from it.
   useEffect(() => {
-    if (!subtle) return;
-    const epoch = chainEpochRef.current + 1;
-    chainEpochRef.current = epoch;
+    if (!subtle) {
+      setBusy(false);
+      return;
+    }
+    const epoch = epochRef.current + 1;
+    epochRef.current = epoch;
     let cancelled = false;
-    setChainBusy(true);
-    setChainError(null);
-    setAnnouncement('');
-    setChainA(null);
-    setChainB(null);
-    setStepsA([]);
-    setStepsB([]);
+    setBusy(true);
+    setError(null);
 
-    Promise.all([
-      initialChainKey(secretA, pubA, pubB, subtle),
-      initialChainKey(secretB, pubA, pubB, subtle),
-    ])
-      .then(([keyA, keyB]) => {
-        if (cancelled || chainEpochRef.current !== epoch) return;
-        setChainA(keyA);
-        setChainB(keyB);
-        setChainBusy(false);
+    createSession(subtle)
+      .then((next) => {
+        if (cancelled || epochRef.current !== epoch) return;
+        setSession(next);
+        setBusy(false);
+        setAnnouncement('New X25519 handshake. Both sides derived the same shared secret.');
       })
       .catch(() => {
-        if (cancelled || chainEpochRef.current !== epoch) return;
-        setChainBusy(false);
-        setChainError('The browser could not derive the first chain key with crypto.subtle.');
+        if (cancelled || epochRef.current !== epoch) return;
+        setBusy(false);
+        setError('The browser could not derive the X25519 handshake with crypto.subtle.');
       });
 
     return () => {
       cancelled = true;
     };
-  }, [subtle, secretA, secretB, pubA, pubB]);
+  }, [subtle]);
 
-  function updatePrivate(who: 'a' | 'b', value: number) {
-    if (who === 'a') setA(value);
-    else setB(value);
-  }
-
-  async function sendMessage() {
-    if (!subtle || !chainA || !chainB || sendingRef.current) return;
-    const epoch = chainEpochRef.current;
-    const number = stepsA.length + 1;
-    const previousA = fingerprint(chainA);
-    const previousB = fingerprint(chainB);
-    sendingRef.current = true;
-    setSending(true);
-    setChainError(null);
+  async function newHandshake() {
+    if (!subtle || busy) return;
+    const epoch = epochRef.current + 1;
+    epochRef.current = epoch;
+    setBusy(true);
+    setError(null);
+    setAnnouncement('');
     try {
-      const [stepA, stepB] = await Promise.all([advanceChain(chainA, subtle), advanceChain(chainB, subtle)]);
-      if (chainEpochRef.current !== epoch) return;
-      setStepsA((prev) => [...prev, { number, previousChain: previousA, messageKey: fingerprint(stepA.messageKey) }]);
-      setStepsB((prev) => [...prev, { number, previousChain: previousB, messageKey: fingerprint(stepB.messageKey) }]);
-      setChainA(stepA.nextChainKey);
-      setChainB(stepB.nextChainKey);
-      const agree =
-        toHex(stepA.messageKey) === toHex(stepB.messageKey) &&
-        toHex(stepA.nextChainKey) === toHex(stepB.nextChainKey);
-      setAnnouncement(
-        `Sent message ${number}. Both sides derived ${agree ? 'the same' : 'different'} keys and discarded the previous chain key.`,
-      );
+      const next = await createSession(subtle);
+      if (epochRef.current !== epoch) return;
+      setSession(next);
+      setAnnouncement('New X25519 handshake. Both sides derived the same shared secret.');
     } catch {
-      if (chainEpochRef.current === epoch) {
-        setChainError('The next keys could not be derived. Try sending another message.');
+      if (epochRef.current === epoch) {
+        setError('The browser could not derive a new X25519 handshake.');
       }
     } finally {
-      sendingRef.current = false;
-      setSending(false);
+      if (epochRef.current === epoch) setBusy(false);
     }
   }
 
-  const canSend = Boolean(subtle && chainA && chainB && !chainBusy && !sending);
+  async function sendMessage() {
+    if (!subtle || !session || busy) return;
+    const epoch = epochRef.current;
+    const from = session.nextSender;
+    const to = other(from);
+    const number = session.nextNumber;
+    const plaintext = textEncoder.encode(plaintextFor(from, number));
+    setBusy(true);
+    setError(null);
+
+    try {
+      let ratchetStep = false;
+      if (from === 'asha') {
+        const encrypted = await ratchetEncrypt(session.stateA, plaintext, subtle);
+        const decrypted = await ratchetDecrypt(session.stateB, encrypted.headerBytes, encrypted.ciphertext, subtle);
+        if (!bytesEqual(decrypted.plaintext, plaintext)) {
+          throw new Error("Ben could not decrypt Asha's message.");
+        }
+        if (
+          !bytesEqual(encrypted.nextChainKey, decrypted.nextChainKey) ||
+          !bytesEqual(encrypted.messageKey, decrypted.messageKey)
+        ) {
+          throw new Error('The two sides derived different keys.');
+        }
+        ratchetStep = decrypted.dhRatchet;
+        if (epochRef.current !== epoch) return;
+        setSession({
+          ...session,
+          stateA: encrypted.state,
+          stateB: decrypted.state,
+          historyA: [
+            ...session.historyA,
+            {
+              id: `${number}-asha-sent`,
+              messageNumber: number,
+              role: 'sent',
+              previousChainKey: encrypted.previousChainKey,
+              nextChainKey: encrypted.nextChainKey,
+              messageKey: encrypted.messageKey,
+              dhRatchet: encrypted.dhRatchet,
+            },
+          ],
+          historyB: [
+            ...session.historyB,
+            {
+              id: `${number}-ben-received`,
+              messageNumber: number,
+              role: 'received',
+              previousChainKey: decrypted.previousChainKey,
+              nextChainKey: decrypted.nextChainKey,
+              messageKey: decrypted.messageKey,
+              dhRatchet: decrypted.dhRatchet,
+            },
+          ],
+          sent: [
+            ...session.sent,
+            {
+              id: number,
+              from,
+              header: encrypted.header,
+              headerBytes: encrypted.headerBytes.length,
+              ciphertextBytes: encrypted.ciphertext.length,
+            },
+          ],
+          nextSender: 'ben',
+          nextNumber: number + 1,
+        });
+      } else {
+        const encrypted = await ratchetEncrypt(session.stateB, plaintext, subtle);
+        const decrypted = await ratchetDecrypt(session.stateA, encrypted.headerBytes, encrypted.ciphertext, subtle);
+        if (!bytesEqual(decrypted.plaintext, plaintext)) {
+          throw new Error("Asha could not decrypt Ben's message.");
+        }
+        if (
+          !bytesEqual(encrypted.nextChainKey, decrypted.nextChainKey) ||
+          !bytesEqual(encrypted.messageKey, decrypted.messageKey)
+        ) {
+          throw new Error('The two sides derived different keys.');
+        }
+        ratchetStep = decrypted.dhRatchet;
+        if (epochRef.current !== epoch) return;
+        setSession({
+          ...session,
+          stateA: decrypted.state,
+          stateB: encrypted.state,
+          historyA: [
+            ...session.historyA,
+            {
+              id: `${number}-asha-received`,
+              messageNumber: number,
+              role: 'received',
+              previousChainKey: decrypted.previousChainKey,
+              nextChainKey: decrypted.nextChainKey,
+              messageKey: decrypted.messageKey,
+              dhRatchet: decrypted.dhRatchet,
+            },
+          ],
+          historyB: [
+            ...session.historyB,
+            {
+              id: `${number}-ben-sent`,
+              messageNumber: number,
+              role: 'sent',
+              previousChainKey: encrypted.previousChainKey,
+              nextChainKey: encrypted.nextChainKey,
+              messageKey: encrypted.messageKey,
+              dhRatchet: encrypted.dhRatchet,
+            },
+          ],
+          sent: [
+            ...session.sent,
+            {
+              id: number,
+              from,
+              header: encrypted.header,
+              headerBytes: encrypted.headerBytes.length,
+              ciphertextBytes: encrypted.ciphertext.length,
+            },
+          ],
+          nextSender: 'asha',
+          nextNumber: number + 1,
+        });
+      }
+      if (epochRef.current !== epoch) return;
+      setAnnouncement(
+        `Message ${number} sent from ${NAME[from]} to ${NAME[to]} and decrypted.${
+          ratchetStep ? ' A DH ratchet step rotated the ratchet key and root chain.' : ''
+        }`,
+      );
+    } catch (err) {
+      if (epochRef.current === epoch) {
+        setError(err instanceof Error ? err.message : 'The message could not be sent.');
+      }
+    } finally {
+      if (epochRef.current === epoch) setBusy(false);
+    }
+  }
+
+  if (!subtle) {
+    return (
+      <div className={styles.demo}>
+        <p className={styles.unavailable}>
+          <TriangleAlert size={18} aria-hidden="true" />
+          <span>
+            The BlueVault demo needs crypto.subtle, which browsers only provide on HTTPS or localhost pages.
+          </span>
+        </p>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <div className={styles.demo}>
+        {error ? (
+          <p className={styles.unavailable} role="alert">
+            <TriangleAlert size={18} aria-hidden="true" />
+            <span>{error}</span>
+          </p>
+        ) : (
+          <p className={styles.unavailable} aria-live="polite">
+            <span>Generating X25519 keypairs and the initial Double Ratchet chains…</span>
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  const { handshake } = session;
+  const sharedMatches = bytesEqual(handshake.sharedA, handshake.sharedB);
+  const ashaPub = handshake.ashaEphemeral.publicKey;
+  const benPub = handshake.benEphemeral.publicKey;
 
   return (
     <div className={styles.demo}>
@@ -245,31 +400,32 @@ export function RatchetDemo() {
           <h4 id="ratchet-asha" className={styles.colTitle}>
             Asha
           </h4>
-          <PrivateControl
-            id="ratchet-a"
-            person="Asha"
-            value={a}
-            min={DH_PRIVATE_MIN}
-            max={DH_PRIVATE_MAX}
-            onChange={(value) => updatePrivate('a', value)}
-          />
+          <div className={styles.control}>
+            <span className={styles.controlLabel}>Asha's ephemeral private key</span>
+            <p className={styles.currentKey}>
+              <code title={toHex(handshake.ashaEphemeral.privateKey)}>
+                {fingerprint(handshake.ashaEphemeral.privateKey)}
+              </code>
+            </p>
+            <span className={styles.stepRange}>X25519 · stays on device</span>
+          </div>
           <dl className={styles.facts}>
             <div className={styles.fact}>
-              <dt>Public key A = g^a mod p</dt>
+              <dt>Public key A = X25519(priv)</dt>
               <dd>
-                <code>{pubA}</code>
+                <code title={toHex(ashaPub)}>{fingerprint(ashaPub)}</code>
               </dd>
             </div>
             <div className={styles.fact}>
               <dt>Receives Ben's public B</dt>
               <dd>
-                <code>{pubB}</code>
+                <code title={toHex(benPub)}>{fingerprint(benPub)}</code>
               </dd>
             </div>
             <div className={`${styles.fact} ${styles.factSignal}`}>
-              <dt>Shared secret S = B^a mod p</dt>
+              <dt>Shared secret S = X25519(a, B)</dt>
               <dd>
-                <code>{secretA}</code>
+                <code title={toHex(handshake.sharedA)}>{fingerprint(handshake.sharedA)}</code>
               </dd>
             </div>
           </dl>
@@ -282,67 +438,85 @@ export function RatchetDemo() {
             </h4>
             <ul className={styles.transit}>
               <li>
-                <span>Prime modulus p</span>
-                <code>{DH_P}</code>
+                <span>Asha sends ephemeral A</span>
+                <code title={toHex(ashaPub)}>{fingerprint(ashaPub)}</code>
               </li>
               <li>
-                <span>Generator g</span>
-                <code>{DH_G}</code>
+                <span>Ben sends ephemeral B</span>
+                <code title={toHex(benPub)}>{fingerprint(benPub)}</code>
               </li>
               <li>
-                <span>Asha sends A</span>
-                <code>{pubA}</code>
+                <span>Ben sends ratchet key</span>
+                <code title={toHex(handshake.benRatchet.publicKey)}>
+                  {fingerprint(handshake.benRatchet.publicKey)}
+                </code>
               </li>
               <li>
-                <span>Ben sends B</span>
-                <code>{pubB}</code>
+                <span>Asha sends ratchet key</span>
+                <code title={toHex(handshake.ashaRatchetPublic)}>
+                  {fingerprint(handshake.ashaRatchetPublic)}
+                </code>
               </li>
             </ul>
-            <p className={styles.match} data-ok={secretsMatch ? 'true' : 'false'} role="status">
-              {secretsMatch ? (
+            <p className={styles.match} data-ok={sharedMatches ? 'true' : 'false'} role="status">
+              {sharedMatches ? (
                 <Check size={18} aria-hidden="true" />
               ) : (
                 <TriangleAlert size={18} aria-hidden="true" />
               )}
               <span>
-                {secretsMatch
-                  ? `Both sides derived the same secret, ${secretA}.`
-                  : 'The two sides derived different secrets.'}
+                {sharedMatches ? (
+                  <>
+                    Both sides derived the same secret,{' '}
+                    <code title={toHex(handshake.sharedA)}>{fingerprint(handshake.sharedA)}</code>
+                  </>
+                ) : (
+                  'The two sides derived different secrets.'
+                )}
               </span>
             </p>
+            <button
+              type="button"
+              className={`button ${styles.handshakeButton}`}
+              onClick={() => void newHandshake()}
+              disabled={busy}
+            >
+              <RotateCcw size={16} aria-hidden="true" />
+              New handshake
+            </button>
           </section>
-
         </div>
 
         <section className={styles.party} aria-labelledby="ratchet-ben">
           <h4 id="ratchet-ben" className={styles.colTitle}>
             Ben
           </h4>
-          <PrivateControl
-            id="ratchet-b"
-            person="Ben"
-            value={b}
-            min={DH_PRIVATE_MIN}
-            max={DH_PRIVATE_MAX}
-            onChange={(value) => updatePrivate('b', value)}
-          />
+          <div className={styles.control}>
+            <span className={styles.controlLabel}>Ben's ephemeral private key</span>
+            <p className={styles.currentKey}>
+              <code title={toHex(handshake.benEphemeral.privateKey)}>
+                {fingerprint(handshake.benEphemeral.privateKey)}
+              </code>
+            </p>
+            <span className={styles.stepRange}>X25519 · stays on device</span>
+          </div>
           <dl className={styles.facts}>
             <div className={styles.fact}>
-              <dt>Public key B = g^b mod p</dt>
+              <dt>Public key B = X25519(priv)</dt>
               <dd>
-                <code>{pubB}</code>
+                <code title={toHex(benPub)}>{fingerprint(benPub)}</code>
               </dd>
             </div>
             <div className={styles.fact}>
               <dt>Receives Asha's public A</dt>
               <dd>
-                <code>{pubA}</code>
+                <code title={toHex(ashaPub)}>{fingerprint(ashaPub)}</code>
               </dd>
             </div>
             <div className={`${styles.fact} ${styles.factSignal}`}>
-              <dt>Shared secret S = A^b mod p</dt>
+              <dt>Shared secret S = X25519(b, A)</dt>
               <dd>
-                <code>{secretB}</code>
+                <code title={toHex(handshake.sharedB)}>{fingerprint(handshake.sharedB)}</code>
               </dd>
             </div>
           </dl>
@@ -353,59 +527,82 @@ export function RatchetDemo() {
         <div className={styles.chainHead}>
           <div>
             <h4 id="ratchet-chain" className={styles.chainTitle}>
-              The symmetric chain
+              The double ratchet
             </h4>
             <p className={styles.chainIntro}>Every message gets a new key. The old one is thrown away.</p>
           </div>
-          {subtle ? (
-            <div className={styles.chainAction}>
-              <button
-                type="button"
-                className={`button ${styles.sendButton}`}
-                data-primary
-                onClick={sendMessage}
-                disabled={!canSend}
-              >
-                <Send size={16} aria-hidden="true" />
-                Send a message
-              </button>
-            </div>
-          ) : null}
+          <div className={styles.chainAction}>
+            <button
+              type="button"
+              className={`button ${styles.sendButton}`}
+              data-primary
+              onClick={() => void sendMessage()}
+              disabled={busy}
+            >
+              <Send size={16} aria-hidden="true" />
+              Send a message
+            </button>
+            <span className={styles.smallNote}>
+              Next: {NAME[session.nextSender]} → {NAME[other(session.nextSender)]}
+            </span>
+          </div>
         </div>
 
-        {!subtle ? (
-          <p className={styles.unavailable}>
+        {error ? (
+          <p className={styles.unavailable} role="alert">
             <TriangleAlert size={18} aria-hidden="true" />
-            <span>
-              The key chain needs crypto.subtle, which browsers only provide on HTTPS or localhost pages. The
-              key exchange above still works.
-            </span>
+            <span>{error}</span>
           </p>
-        ) : (
-          <>
-            {chainError ? (
-              <p className={styles.unavailable} role="alert">
-                <TriangleAlert size={18} aria-hidden="true" />
-                <span>{chainError}</span>
+        ) : null}
+
+        <div className={styles.chainGrid}>
+          <ChainColumn
+            title="Asha's ratchet"
+            state={session.stateA}
+            history={session.historyA}
+          />
+          <section className={styles.chainMiddle} aria-labelledby="ratchet-chain-listener">
+            <h4 id="ratchet-chain-listener" className={styles.colTitle}>
+              What a listener sees
+            </h4>
+            {session.sent.length === 0 ? (
+              <p className={styles.colNote}>
+                No messages sent yet. Chain keys and message keys never cross the channel.
               </p>
-            ) : null}
-            <div className={styles.chainGrid}>
-              <ChainColumn title="Asha's chain" currentKey={chainA} steps={stepsA} pending={chainBusy} />
-              <section className={styles.chainMiddle} aria-labelledby="ratchet-chain-listener">
-                <h4 id="ratchet-chain-listener" className={styles.colTitle}>
-                  What a listener sees
-                </h4>
+            ) : (
+              <>
                 <p className={styles.colNote}>
-                  {stepsA.length === 0
-                    ? 'No messages sent yet.'
-                    : `Only that ${stepsA.length} ${stepsA.length === 1 ? 'message was' : 'messages were'} sent.`}{' '}
-                  Chain keys and message keys never cross the channel.
+                  Only ratchet headers and AES-256-GCM ciphertext cross the channel. Chain keys and message keys
+                  never do.
                 </p>
-              </section>
-              <ChainColumn title="Ben's chain" currentKey={chainB} steps={stepsB} pending={chainBusy} />
-            </div>
-          </>
-        )}
+                <ol className={styles.discarded}>
+                  {session.sent
+                    .slice()
+                    .reverse()
+                    .map((message) => (
+                      <li key={message.id} className={styles.discardItem}>
+                        <span className={styles.stepTag}>
+                          Message {message.id} · {NAME[message.from]} → {NAME[other(message.from)]}
+                        </span>
+                        <span className={styles.oldKey}>
+                          header {message.headerBytes} B · DH{' '}
+                          <span title={toHex(message.header.dhPublic)}>{fingerprint(message.header.dhPublic, 8)}</span>
+                        </span>
+                        <span className={styles.oldKey}>
+                          PN {message.header.pn} · N {message.header.n} · ciphertext {message.ciphertextBytes} B
+                        </span>
+                      </li>
+                    ))}
+                </ol>
+              </>
+            )}
+          </section>
+          <ChainColumn
+            title="Ben's ratchet"
+            state={session.stateB}
+            history={session.historyB}
+          />
+        </div>
         <p className="visually-hidden" role="status">
           {announcement}
         </p>

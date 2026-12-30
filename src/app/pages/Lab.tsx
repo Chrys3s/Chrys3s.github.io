@@ -53,7 +53,7 @@ export default function Lab() {
           <section className="section">
             <header className={styles.intro}>
               <h1>Agree a secret in public.</h1>
-              <p>Toy numbers here. Real ones run to hundreds of digits.</p>
+              <p>X25519 key exchange, then a Double Ratchet with AES-256-GCM. The same flow as the BlueVault app.</p>
             </header>
             <RatchetDemo />
           </section>
